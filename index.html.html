@@ -1,0 +1,2095 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mëso Shqip — Impara l'Albanese</title>
+  <!-- Meta tag per installazione come Web App su iOS e Android -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mëso Shqip" />
+  <meta name="theme-color" content="#C8102E" />
+  <!-- Favicon SVG inline e Apple Touch Icon generata via Canvas -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23C8102E'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='28'%3ESQ%3C/text%3E%3C/svg%3E" />
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="" />
+  <!-- Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#F8F7F4',
+            crimson: {
+              DEFAULT: '#C8102E',
+              dark: '#A30C25',
+              light: '#FDF2F4',
+            },
+            ink: '#1C1917',
+            borderc: '#E7E5E4',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Stili personalizzati per animazione 3D Flashcard e transizioni fluide */
+    body {
+      background-color: #F8F7F4;
+      color: #1C1917;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    /* Scrollbar discreta */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D6D3D1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #A8A29E;
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
+
+  <!-- ==================== SIDEBAR DESKTOP ==================== -->
+  <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-borderc z-30">
+    <!-- Logo -->
+    <div class="p-6 border-b border-borderc flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-crimson flex items-center justify-center text-white font-extrabold text-lg shadow-sm">
+        SQ
+      </div>
+      <div>
+        <h1 class="font-extrabold text-lg tracking-tight text-ink leading-tight">Mëso Shqip</h1>
+        <p class="text-xs text-stone-500 font-medium">Albanese per italiani</p>
+      </div>
+    </div>
+
+    <!-- Navigazione Desktop -->
+    <nav id="desktop-nav" class="flex-1 p-4 space-y-1.5 overflow-y-auto">
+      <!-- Popolato via JS -->
+    </nav>
+
+    <!-- Footer Sidebar con mini-stats e reset -->
+    <div class="p-4 border-t border-borderc bg-stone-50/70">
+      <div class="flex items-center justify-between text-xs font-semibold text-stone-600 mb-2">
+        <span id="sidebar-level">Principiante A1</span>
+        <span class="text-amber-600 flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <span id="sidebar-xp">0 XP</span>
+        </span>
+      </div>
+      <div class="w-full bg-stone-200 rounded-full h-1.5 mb-3 overflow-hidden">
+        <div id="sidebar-xp-bar" class="bg-crimson h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+      <button id="sidebar-install-btn" onclick="openInstallGuide()" class="w-full text-xs font-semibold text-crimson bg-crimson-light hover:bg-red-100/80 transition-colors py-2 px-2 rounded-lg mb-1.5 flex items-center justify-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+        Installa su Home
+      </button>
+      <button onclick="openResetModal()" class="w-full text-xs text-stone-500 hover:text-crimson transition-colors py-1.5 px-2 rounded-lg hover:bg-stone-100 flex items-center justify-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        Resetta progressi
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== HEADER MOBILE ==================== -->
+  <header class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-borderc px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <button id="mobile-install-btn" onclick="openInstallGuide()" title="Installa su Home" class="inline-flex items-center gap-1 text-xs font-bold text-ink bg-stone-100 hover:bg-stone-200 px-2.5 py-1 rounded-full border border-borderc transition">
+        <svg class="w-3.5 h-3.5 text-crimson" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+        <span class="hidden xs:inline">Installa</span>
+      </button>
+      <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
+        🔥 <span id="mobile-streak">1</span>
+      </span>
+      <span class="inline-flex items-center gap-1 text-xs font-bold text-crimson bg-crimson-light px-2.5 py-1 rounded-full border border-red-200">
+        <span id="mobile-xp">0</span> XP
+      </span>
+      <button onclick="openResetModal()" title="Resetta progressi" class="p-1.5 text-stone-400 hover:text-crimson rounded-lg">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== CONTENUTO PRINCIPALE ==================== -->
+  <main id="app-main" class="flex-1 lg:ml-64 pb-24 lg:pb-12 px-4 sm:px-6 lg:px-10 pt-6 max-w-6xl w-full mx-auto">
+    <!-- Contenuto dinamico renderizzato qui -->
+  </main>
+
+  <!-- ==================== NAVIGAZIONE MOBILE IN BASSO ==================== -->
+  <nav id="mobile-nav" class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-borderc z-30 px-1 py-1.5 grid grid-cols-6 gap-0.5 shadow-lg">
+    <!-- Popolato via JS -->
+  </nav>
+
+  <!-- ==================== TOAST NOTIFICHE ==================== -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- ==================== MODALE RESET PROGRESSI ==================== -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-borderc max-w-md w-full p-6 shadow-xl fade-in">
+      <div class="w-12 h-12 rounded-full bg-red-50 text-crimson flex items-center justify-center mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      </div>
+      <h3 class="text-lg font-bold text-ink mb-2">Resettare tutti i progressi?</h3>
+      <p class="text-sm text-stone-600 mb-6">
+        Questa azione cancellerà i tuoi XP, le lezioni completate, lo stato delle flashcard e le statistiche dei quiz. Non potrà essere annullata.
+      </p>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeResetModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-700 bg-stone-100 hover:bg-stone-200 transition">
+          Annulla
+        </button>
+        <button onclick="confirmResetProgress()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-crimson hover:bg-crimson-dark transition">
+          Sì, resetta tutto
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LOGICA APPLICAZIONE ==================== -->
+  <script>
+    /* =========================================================================
+       1. DATI LINGUISTICI (ALFABETO, LEZIONI, VOCABOLARIO, QUIZ, DIALOGHI)
+       ========================================================================= */
+
+    // --- 36 LETTERE DELL'ALFABETO ALBANESE ---
+    const ALPHABET_DATA = [
+      { letter: 'A a', special: false, ipa: '/a/', guide: 'Come la "a" italiana di "casa", sempre aperta e chiara.', examples: [{ sq: 'Atdhe', it: 'Patria', pron: 'at-dhe' }, { sq: 'Ajër', it: 'Aria', pron: 'ài-ër' }] },
+      { letter: 'B b', special: false, ipa: '/b/', guide: 'Identica alla "b" italiana di "bello".', examples: [{ sq: 'Bukë', it: 'Pane', pron: 'buk' }, { sq: 'Buzë', it: 'Labbro', pron: 'buz' }] },
+      { letter: 'C c', special: true, ipa: '/ts/', guide: 'ATTENZIONE! Si legge SEMPRE come la "z" sorda di "pizza" o "stazione". Mai come "k" o "c" dolce.', examples: [{ sq: 'Cigare', it: 'Sigaretta', pron: 'tzi-gà-re' }, { sq: 'Copë', it: 'Pezzo', pron: 'tzop' }] },
+      { letter: 'Ç ç', special: true, ipa: '/tʃ/', guide: 'Come la "c" dolce italiana di "ciao" o "cena", davanti a qualsiasi vocale o consonante.', examples: [{ sq: 'Çfarë', it: 'Che cosa', pron: 'cfàr' }, { sq: 'Çaj', it: 'Tè', pron: 'ciai' }, { sq: 'Çmim', it: 'Prezzo', pron: 'cmim' }] },
+      { letter: 'D d', special: false, ipa: '/d/', guide: 'Identica alla "d" italiana di "dente".', examples: [{ sq: 'Ditë', it: 'Giorno', pron: 'dit' }, { sq: 'Det', it: 'Mare', pron: 'det' }] },
+      { letter: 'Dh dh', special: true, ipa: '/ð/', guide: 'Digramma! Come il "th" sonoro inglese di "this" o "brother" (lingua leggermente tra i denti con vibrazione).', examples: [{ sq: 'Dhe', it: 'E (congiunzione)', pron: 'dhe' }, { sq: 'Dhëmb', it: 'Dente', pron: 'dhëmb' }, { sq: 'Dhomë', it: 'Stanza', pron: 'dhom' }] },
+      { letter: 'E e', special: false, ipa: '/ɛ/', guide: 'Come la "e" aperta italiana di "bello" o "festa".', examples: [{ sq: 'Emër', it: 'Nome', pron: 'è-mër' }, { sq: 'Erë', it: 'Vento / Odore', pron: 'èr' }] },
+      { letter: 'Ë ë', special: true, ipa: '/ə/', guide: 'Vocale neutra (schwa), come la "e" francese di "le". A fine parola è spesso quasi muta, ma allunga leggermente la vocale precedente.', examples: [{ sq: 'Është', it: 'È (verbo essere)', pron: 'ësh-t(ë)' }, { sq: 'Nënë', it: 'Madre', pron: 'nën' }, { sq: 'Mirë', it: 'Bene', pron: 'mir' }] },
+      { letter: 'F f', special: false, ipa: '/f/', guide: 'Identica alla "f" italiana di "fiore".', examples: [{ sq: 'Fjalë', it: 'Parola', pron: 'fiàl' }, { sq: 'Familje', it: 'Famiglia', pron: 'fa-mìl-ie' }] },
+      { letter: 'G g', special: false, ipa: '/ɡ/', guide: 'Sempre dura come la "g" di "gatto" o "gola", anche davanti a "e" ed "i".', examples: [{ sq: 'Gati', it: 'Pronto', pron: 'gà-ti' }, { sq: 'Gisht', it: 'Dito', pron: 'ghisht' }] },
+      { letter: 'Gj gj', special: true, ipa: '/ɟ/', guide: 'Digramma palatale sonoro: simile a una "g" dolce di "giallo" ma più morbida, vicina a "ghj" o "dj" fusi insieme.', examples: [{ sq: 'Gjuhë', it: 'Lingua', pron: 'ghiu' }, { sq: 'Gjithë', it: 'Tutto', pron: 'ghith' }, { sq: 'Gjysh', it: 'Nonno', pron: 'ghiush' }] },
+      { letter: 'H h', special: true, ipa: '/h/', guide: 'SEMPRE aspirata! Come la "h" inglese di "house" o "hello", mai muta come in italiano.', examples: [{ sq: 'Hënë', it: 'Luna', pron: 'hën' }, { sq: 'Hotel', it: 'Hotel', pron: 'ho-tèl' }] },
+      { letter: 'I i', special: false, ipa: '/i/', guide: 'Come la "i" italiana di "vino".', examples: [{ sq: 'Iriq', it: 'Riccio', pron: 'i-rìc' }, { sq: 'Im', it: 'Mio', pron: 'im' }] },
+      { letter: 'J j', special: true, ipa: '/j/', guide: 'Semivocale come la "i" italiana in "ieri" o "piede", o la "y" inglese di "yes".', examples: [{ sq: 'Jam', it: 'Sono', pron: 'iam' }, { sq: 'Jo', it: 'No', pron: 'io' }, { sq: 'Javë', it: 'Settimana', pron: 'iav' }] },
+      { letter: 'K k', special: false, ipa: '/k/', guide: 'Sempre dura come la "c" di "casa" o "ch" di "chiave".', examples: [{ sq: 'Kafe', it: 'Caffè', pron: 'ka-fè' }, { sq: 'Kohë', it: 'Tempo', pron: 'koh' }] },
+      { letter: 'L l', special: false, ipa: '/l/', guide: 'Come la "l" italiana chiara di "luna".', examples: [{ sq: 'Lule', it: 'Fiore', pron: 'lù-le' }, { sq: 'Libër', it: 'Libro', pron: 'lì-bër' }] },
+      { letter: 'Ll ll', special: true, ipa: '/ɫ/', guide: 'Digramma! "L" velare (scura), come la "l" inglese alla fine di "ball" o "milk". La lingua si ritrae verso il palato molle.', examples: [{ sq: 'Vëlla', it: 'Fratello', pron: 'vë-llà' }, { sq: 'Mollë', it: 'Mela', pron: 'moll' }, { sq: 'Akullore', it: 'Gelato', pron: 'a-ku-llò-re' }] },
+      { letter: 'M m', special: false, ipa: '/m/', guide: 'Identica alla "m" italiana di "mare".', examples: [{ sq: 'Mik', it: 'Amico', pron: 'mik' }, { sq: 'Mal', it: 'Montagna', pron: 'mal' }] },
+      { letter: 'N n', special: false, ipa: '/n/', guide: 'Identica alla "n" italiana di "nave".', examples: [{ sq: 'Natë', it: 'Notte', pron: 'nat' }, { sq: 'Numër', it: 'Numero', pron: 'nù-mër' }] },
+      { letter: 'Nj nj', special: true, ipa: '/ɲ/', guide: 'Digramma! Identico allo "gn" italiano di "gnocchi" o "montagna".', examples: [{ sq: 'Një', it: 'Uno / Un', pron: 'gnë' }, { sq: 'Njeri', it: 'Persona / Uomo', pron: 'gne-rì' }] },
+      { letter: 'O o', special: false, ipa: '/ɔ/', guide: 'Come la "o" italiana di "sole" o "porta".', examples: [{ sq: 'Orë', it: 'Ora / Orologio', pron: 'or' }, { sq: 'Oborr', it: 'Cortile', pron: 'o-bòrr' }] },
+      { letter: 'P p', special: false, ipa: '/p/', guide: 'Identica alla "p" italiana di "pane".', examples: [{ sq: 'Punë', it: 'Lavoro', pron: 'pun' }, { sq: 'Peshk', it: 'Pesce', pron: 'peshk' }] },
+      { letter: 'Q q', special: true, ipa: '/c/', guide: 'Suono palatale tipico: simile a "chj" o a una "c" dolce molto morbida (tra "t" e "c" di "ciao"). Molti italiani la avvicinano a "ci" leggero.', examples: [{ sq: 'Qytet', it: 'Città', pron: 'ciü-tèt' }, { sq: 'Qen', it: 'Cane', pron: 'cien' }, { sq: 'Quhem', it: 'Mi chiamo', pron: 'ciù-hem' }] },
+      { letter: 'R r', special: false, ipa: '/ɾ/', guide: 'Una "r" singola e leggera, con un solo battito della lingua (come in "caro").', examples: [{ sq: 'Re', it: 'Nuvola / Nuova', pron: 're' }, { sq: 'Rini', it: 'Gioventù', pron: 'ri-nì' }] },
+      { letter: 'Rr rr', special: true, ipa: '/r/', guide: 'Digramma! "R" vibrante e forte, proprio come la doppia "rr" italiana di "carro" o "terra".', examples: [{ sq: 'Rrugë', it: 'Strada', pron: 'rrug' }, { sq: 'Rreth', it: 'Intorno / Cerchio', pron: 'rreth' }] },
+      { letter: 'S s', special: true, ipa: '/s/', guide: 'SEMPRE sorda (aspra) come in "sole" o "sasso", mai sonora come in "rosa".', examples: [{ sq: 'Sot', it: 'Oggi', pron: 'sot' }, { sq: 'Sy', it: 'Occhio', pron: 'sü' }] },
+      { letter: 'Sh sh', special: true, ipa: '/ʃ/', guide: 'Digramma! Identico al suono "sc" italiano di "scena" o "pesce".', examples: [{ sq: 'Shqip', it: 'Albanese', pron: 'scip' }, { sq: 'Shtëpi', it: 'Casa', pron: 'shtë-pì' }, { sq: 'Shumë', it: 'Molto', pron: 'scium' }] },
+      { letter: 'T t', special: false, ipa: '/t/', guide: 'Identica alla "t" italiana di "tavolo".', examples: [{ sq: 'Tani', it: 'Adesso', pron: 'ta-nì' }, { sq: 'Tavolinë', it: 'Tavolo', pron: 'ta-vo-lìn' }] },
+      { letter: 'Th th', special: true, ipa: '/θ/', guide: 'Digramma! Come il "th" sordo inglese di "think" o "thank you" (lingua tra i denti, solo soffio d\'aria).', examples: [{ sq: 'Thikë', it: 'Coltello', pron: 'thik' }, { sq: 'Thuaj', it: 'Di\' (imperativo)', pron: 'thuài' }] },
+      { letter: 'U u', special: false, ipa: '/u/', guide: 'Come la "u" italiana di "luna".', examples: [{ sq: 'Ujë', it: 'Acqua', pron: 'ui' }, { sq: 'Unë', it: 'Io', pron: 'un' }] },
+      { letter: 'V v', special: false, ipa: '/v/', guide: 'Identica alla "v" italiana di "vino".', examples: [{ sq: 'Verë', it: 'Vino / Estate', pron: 'ver' }, { sq: 'Vajzë', it: 'Ragazza', pron: 'vàiz' }] },
+      { letter: 'X x', special: true, ipa: '/dz/', guide: 'ATTENZIONE! Si legge come la "z" sonora italiana di "zaino" o "zero" (dz). NON come "ks"!', examples: [{ sq: 'Xixëllonjë', it: 'Lucciola', pron: 'dzi-dzë-llò-gnë' }, { sq: 'Nxënës', it: 'Studente', pron: 'ndzë-nës' }] },
+      { letter: 'Xh xh', special: true, ipa: '/dʒ/', guide: 'Digramma! Identico alla "g" dolce italiana di "gioco", "gelato" o "giorno".', examples: [{ sq: 'Xhep', it: 'Tasca', pron: 'gep' }, { sq: 'Xham', it: 'Vetro', pron: 'giam' }, { sq: 'Xhaketë', it: 'Giacca', pron: 'gia-kèt' }] },
+      { letter: 'Y y', special: true, ipa: '/y/', guide: 'Come la "u" francese di "lune" o la "ü" tedesca (o milanese/piemontese): labbra a "u", ma pronuncia una "i".', examples: [{ sq: 'Yll', it: 'Stella', pron: 'üll' }, { sq: 'Dy', it: 'Due', pron: 'dü' }, { sq: 'Qytet', it: 'Città', pron: 'ciü-tèt' }] },
+      { letter: 'Z z', special: true, ipa: '/z/', guide: 'Come la "s" sonora italiana di "rosa" o "sbaglio" (come la "z" inglese di "zoo").', examples: [{ sq: 'Zemër', it: 'Cuore', pron: 'zè-mër' }, { sq: 'Zë', it: 'Voce', pron: 'zë' }] },
+      { letter: 'Zh zh', special: true, ipa: '/ʒ/', guide: 'Digramma! Come la "j" francese di "bonjour" o "garage" (suono morbido e vibrante).', examples: [{ sq: 'Zhurmë', it: 'Rumore', pron: 'giùrm (fr. j)' }, { sq: 'Plazh', it: 'Spiaggia', pron: 'plaj (fr.)' }] }
+    ];
+
+    // --- MINI-QUIZ PRONUNCIA ALFABETO ---
+    const ALPHABET_QUIZ = [
+      { q: 'Come si pronuncia la lettera albanese "C" (es. in "copë")?', opts: ['Come "z" di pizza (ts)', 'Come "c" di casa (k)', 'Come "c" di ciao', 'Come "s" di sole'], ans: 0, exp: 'In albanese "c" si legge sempre "ts" (come la z di pizza). Per il suono "cia" si usa "ç".' },
+      { q: 'Quale lettera/digramma albanese corrisponde allo "gn" italiano di "gnocchi"?', opts: ['Gj', 'Nj', 'Ll', 'Xh'], ans: 1, exp: 'Il digramma "nj" si pronuncia esattamente come lo "gn" italiano (es. "një" = uno).' },
+      { q: 'Come si pronuncia "Sh" nella parola "Shqip" (albanese)?', opts: ['Come "s" + "h" aspirata', 'Come "sc" di scena', 'Come "z" di zaino', 'Come "c" di ciao'], ans: 1, exp: '"Sh" corrisponde al suono italiano "sc" davanti a e/i (scena, pesce).' },
+      { q: 'Come si legge la parola "Xh" in "xhaketë" (giacca)?', opts: ['Come "ks"', 'Come "g" dura di gatto', 'Come "g" dolce di gelato', 'Come "z" di pizza'], ans: 2, exp: 'Il digramma "xh" equivale sempre alla "g" dolce italiana di "giacca" o "gelato".' },
+      { q: 'Quale suono rappresenta la lettera "Y" in "dy" (due) o "yll" (stella)?', opts: ['Come una "i" normale', 'Come la "u" francese / "ü" tedesca', 'Come una "e" muta', 'Come "gi"'], ans: 1, exp: 'La "y" albanese è una vocale arrotondata: metti le labbra come per dire "u" ma pronuncia "i".' }
+    ];
+
+    // --- 6 UNITÀ DEL CORSO STRUTTURATO ---
+    const LESSONS_DATA = [
+      {
+        id: 1,
+        title: 'Saluti, Presentazioni e Cortesia',
+        subtitle: 'Le prime parole indispensabili per rompere il ghiaccio in Albania',
+        xp: 50,
+        duration: '6 min',
+        theory: [
+          {
+            heading: 'I saluti principali',
+            text: 'In albanese i saluti variano in base al momento della giornata, esattamente come in italiano. La parola più versatile e usata in ogni occasione è <strong>Përshëndetje</strong> (Salve / Ciao).',
+            table: {
+              headers: ['Albanese', 'Pronuncia guidata', 'Italiano'],
+              rows: [
+                ['Përshëndetje', 'për-shën-dèt-ie', 'Ciao / Salve (formale e informale)'],
+                ['Mirëmëngjes', 'mi-rë-mën-ghès', 'Buongiorno (mattina)'],
+                ['Mirëdita', 'mi-rë-dì-ta', 'Buongiorno (giornata)'],
+                ['Mirëmbrëma', 'mi-rëm-brë-ma', 'Buonasera'],
+                ['Natën e mirë', 'nà-tën e mir', 'Buonanotte'],
+                ['Mirupafshim', 'mi-ru-pàf-shim', 'Arrivederci']
+              ]
+            }
+          },
+          {
+            heading: 'Presentarsi e formule di cortesia',
+            text: 'Per presentarti puoi usare <strong>Unë jam...</strong> (Io sono...) oppure <strong>Unë quhem...</strong> (Io mi chiamo...). Per chiedere il nome a qualcuno in modo educato si usa il "Voi" (<em>Ju</em>).',
+            table: {
+              headers: ['Albanese', 'Italiano', 'Uso'],
+              rows: [
+                ['Si quheni? / Si quhesh?', 'Come si chiama? / Come ti chiami?', 'Formale / Informale'],
+                ['Unë quhem Marco.', 'Mi chiamo Marco.', 'Presentazione'],
+                ['Gëzohem që ju njoh!', 'Piacere di conoscerla!', 'Cortesia'],
+                ['Si jeni? / Si je?', 'Come sta? / Come stai?', 'Formale / Informale'],
+                ['Mirë, faleminderit!', 'Bene, grazie!', 'Risposta standard'],
+                ['Ju lutem / Të lutem', 'Per favore / Prego', 'Formale / Informale'],
+                ['Më falni', 'Mi scusi', 'Chiedere scusa']
+              ]
+            }
+          }
+        ],
+        italianNote: '<strong>Attenzione per chi parla italiano:</strong> In albanese il "Lei" di cortesia non esiste: si usa sempre il <strong>Voi</strong> (<em>Ju</em>), come nel Sud Italia o in francese. Inoltre, <em>Po</em> significa "Sì" (non "un po\'") e <em>Jo</em> significa "No"!',
+        quiz: [
+          { q: 'Come si dice "Buongiorno" durante la giornata?', opts: ['Mirëmbrëma', 'Mirëdita', 'Natën e mirë', 'Mirupafshim'], ans: 1, exp: '"Mirëdita" significa buongiorno (letteralmente "buon giorno").' },
+          { q: 'Cosa significa "Faleminderit"?', opts: ['Prego', 'Scusa', 'Grazie', 'Arrivederci'], ans: 2, exp: '"Faleminderit" è la parola standard per dire "Grazie".' },
+          { q: 'Come si risponde a "Si quheni?" (Come si chiama?)?', opts: ['Unë quhem Luca', 'Mirë, faleminderit', 'Ju lutem', 'Natën e mirë'], ans: 0, exp: '"Unë quhem..." significa "Io mi chiamo...".' },
+          { q: 'Qual è la traduzione corretta di "Po" e "Jo"?', opts: ['Poco / Io', 'Sì / No', 'Poi / Già', 'Bene / Male'], ans: 1, exp: '"Po" significa Sì e "Jo" significa No.' }
+        ]
+      },
+      {
+        id: 2,
+        title: 'Il Nome e l\'Articolo Suffissato',
+        subtitle: 'Il segreto della grammatica albanese: l\'articolo alla fine della parola',
+        xp: 60,
+        duration: '8 min',
+        theory: [
+          {
+            heading: 'Articolo indeterminativo vs determinativo',
+            text: 'In italiano mettiamo l\'articolo prima del nome ("un amico", "l\'amico"). In albanese l\'articolo <strong>indeterminativo</strong> è <strong>një</strong> (uguale per maschile e femminile!) e va prima del nome. L\'articolo <strong>determinativo</strong> invece si <strong>attacca alla fine del nome</strong> (suffisso)!',
+            table: {
+              headers: ['Genere', 'Indeterminativo (un/una)', 'Determinativo (il/la)', 'Regola'],
+              rows: [
+                ['Maschile (generale)', 'një djalë (un ragazzo)', 'djal<strong>i</strong> (il ragazzo)', 'Si aggiunge <strong>-i</strong> (cade la -ë finale)'],
+                ['Maschile (-k, -g, -h)', 'një mik (un amico)', 'mik<strong>u</strong> (l\'amico)', 'Dopo k, g, h si aggiunge <strong>-u</strong>'],
+                ['Femminile (-ë)', 'një vajzë (una ragazza)', 'vajz<strong>a</strong> (la ragazza)', 'La -ë finale diventa <strong>-a</strong>'],
+                ['Femminile (-i)', 'një shtëpi (una casa)', 'shtëpi<strong>a</strong> (la casa)', 'Si aggiunge <strong>-a</strong>'],
+                ['Femminile (-e)', 'një lule (un fiore)', 'lul<strong>ja</strong> (il fiore)', 'La -e diventa <strong>-ja</strong>']
+              ]
+            }
+          },
+          {
+            heading: 'Altri esempi pratici',
+            text: 'Osserva come cambia la parola quando diventa definita:',
+            table: {
+              headers: ['Forma base', 'Forma determinata', 'Traduzione'],
+              rows: [
+                ['libër (m.)', 'libri', 'il libro'],
+                ['shok (m.)', 'shoku', 'il compagno / amico'],
+                ['qytet (m.)', 'qyteti', 'la città (in albanese è maschile!)'],
+                ['tavolinë (f.)', 'tavolina', 'il tavolo (in albanese è femminile!)'],
+                ['kafe (f.)', 'kafeja', 'il caffè (in albanese è femminile!)']
+              ]
+            }
+          }
+        ],
+        italianNote: '<strong>Attenzione ai generi!</strong> Molte parole hanno un genere diverso dall\'italiano: <em>qytet</em> (città) e <em>det</em> (mare) sono maschili, mentre <em>kafe</em> (caffè), <em>tavolinë</em> (tavolo) e <em>bukë</em> (pane) sono femminili. L\'articolo <em>një</em> però non cambia mai genere!',
+        quiz: [
+          { q: 'Qual è la forma determinata di "mik" (amico)?', opts: ['miki', 'miku', 'mika', 'një mik'], ans: 1, exp: 'I nomi maschili che terminano in -k, -g, -h prendono il suffisso "-u": mik -> miku.' },
+          { q: 'Come si dice "la ragazza" partendo da "vajzë"?', opts: ['vajzi', 'vajzu', 'vajza', 'një vajzë'], ans: 2, exp: 'I nomi femminili in -ë sostituiscono la -ë con "-a": vajzë -> vajza.' },
+          { q: 'Come si dice "un libro" (libër)?', opts: ['libri', 'një libër', 'libra', 'libëru'], ans: 1, exp: 'L\'articolo indeterminativo è sempre "një" posto prima del nome.' },
+          { q: 'Qual è la forma determinata di "shtëpi" (casa)?', opts: ['shtëpija', 'shtëpia', 'shtëpiu', 'shtëpë'], ans: 1, exp: 'I nomi femminili che terminano in -i accentata aggiungono semplicemente "-a": shtëpia.' }
+        ]
+      },
+      {
+        id: 3,
+        title: 'Verbi Fondamentali al Presente',
+        subtitle: 'Essere, Avere e i verbi indispensabili per costruire le prime frasi',
+        xp: 65,
+        duration: '8 min',
+        theory: [
+          {
+            heading: 'I verbi ausiliari: JAM (essere) e KAM (avere)',
+            text: 'Come in italiano, i pronomi soggetto possono essere omessi perché la desinenza del verbo indica già la persona.',
+            table: {
+              headers: ['Pronome', 'JAM (essere)', 'KAM (avere)'],
+              rows: [
+                ['Unë (io)', 'jam', 'kam'],
+                ['Ti (tu)', 'je', 'ke'],
+                ['Ai / Ajo (lui / lei)', 'është', 'ka'],
+                ['Ne (noi)', 'jemi', 'kemi'],
+                ['Ju (voi / Lei)', 'jeni', 'keni'],
+                ['Ata / Ato (loro m./f.)', 'janë', 'kanë']
+              ]
+            }
+          },
+          {
+            heading: 'Verbi regolari in -oj e verbi comuni',
+            text: 'La maggior parte dei verbi albanesi termina in <strong>-oj</strong> (come <em>punoj</em> lavorare, <em>shkoj</em> andare, <em>jetoj</em> vivere) ed è molto regolare. Ecco anche <em>flas</em> (parlare), <em>dua</em> (volere/amare), <em>ha</em> (mangiare), <em>pi</em> (bere).',
+            table: {
+              headers: ['Persona', 'punoj (lavorare)', 'shkoj (andare)', 'flas (parlare)', 'dua (volere)'],
+              rows: [
+                ['Unë', 'punoj', 'shkoj', 'flas', 'dua'],
+                ['Ti', 'punon', 'shkon', 'flet', 'do'],
+                ['Ai/Ajo', 'punon', 'shkon', 'flet', 'do'],
+                ['Ne', 'punojmë', 'shkojmë', 'flasim', 'duam'],
+                ['Ju', 'punoni', 'shkoni', 'flisni', 'doni'],
+                ['Ata/Ato', 'punojnë', 'shkojnë', 'flasin', 'duan']
+              ]
+            }
+          }
+        ],
+        italianNote: '<strong>Nota utile:</strong> In albanese non esiste l\'infinito come in italiano! Nei dizionari i verbi si cercano alla <strong>1ª persona singolare del presente</strong> (es. <em>punoj</em> = io lavoro, <em>ha</em> = io mangio, <em>pi</em> = io bevo).',
+        quiz: [
+          { q: 'Completa: "Ajo ___ nga Italia." (Lei è italiana / viene dall\'Italia)', opts: ['jam', 'je', 'është', 'janë'], ans: 2, exp: 'La 3ª persona singolare di "jam" è "është".' },
+          { q: 'Come si dice "Noi abbiamo tempo" (kohë)?', opts: ['Ne kam kohë', 'Ne kemi kohë', 'Ne keni kohë', 'Ne kanë kohë'], ans: 1, exp: 'La 1ª persona plurale di "kam" è "kemi".' },
+          { q: 'Come si coniuga "punoj" (lavorare) con "Ti"?', opts: ['Ti punoj', 'Ti punon', 'Ti punoni', 'Ti punojnë'], ans: 1, exp: 'I verbi in -oj prendono "-on" alla 2ª e 3ª persona singolare (ti punon, ai punon).' },
+          { q: 'Cosa significa "Unë dua një kafe"?', opts: ['Io bevo un caffè', 'Io voglio un caffè', 'Io faccio un caffè', 'Io ho un caffè'], ans: 1, exp: '"Dua" significa "voglio" (o "amo").' }
+        ]
+      },
+      {
+        id: 4,
+        title: 'I 5 Casi Grammaticali (Guida Pratica)',
+        subtitle: 'Capire le declinazioni senza panico, con esempi reali e preposizioni',
+        xp: 75,
+        duration: '10 min',
+        theory: [
+          {
+            heading: 'A cosa servono i 5 casi?',
+            text: 'L\'albanese ha 5 casi: <strong>Nominativo</strong> (soggetto), <strong>Genitivo</strong> (possesso, "di chi?"), <strong>Dativo</strong> (termine, "a chi?"), <strong>Accusativo</strong> (oggetto diretto, "chi/che cosa?"), <strong>Ablativo</strong> (provenienza/mezzo). La buona notizia? <strong>Genitivo, Dativo e Ablativo al singolare hanno quasi sempre la stessa forma!</strong>',
+            table: {
+              headers: ['Caso', 'mik (l\'amico - m.)', 'vajzë (la ragazza - f.)', 'Domanda / Uso'],
+              rows: [
+                ['Nominativo', 'miku', 'vajza', 'Soggetto: <em>Miku flet</em> (L\'amico parla)'],
+                ['Genitivo', 'i / e mikut', 'i / e vajzës', 'Possesso: <em>libri i mikut</em> (il libro dell\'amico)'],
+                ['Dativo', 'mikut', 'vajzës', 'A chi?: <em>I flas mikut</em> (Parlo all\'amico)'],
+                ['Accusativo', 'mikun', 'vajzën', 'Oggetto: <em>Shoh mikun</em> (Vedo l\'amico)'],
+                ['Ablativo', 'prej mikut', 'prej vajzës', 'Origine: <em>prej vajzës</em> (dalla ragazza)']
+              ]
+            }
+          },
+          {
+            heading: 'Le 4 preposizioni più usate',
+            text: 'Imparare quale caso vuole ogni preposizione rende il tuo albanese subito naturale:',
+            table: {
+              headers: ['Preposizione', 'Significato', 'Caso richiesto', 'Esempio'],
+              rows: [
+                ['në', 'in / a', 'Accusativo', '<em>në Tiranë</em> (a Tirana), <em>në shtëpi</em> (a casa)'],
+                ['me', 'con', 'Accusativo', '<em>me mikun</em> (con l\'amico), <em>me qumësht</em> (con latte)'],
+                ['për', 'per', 'Accusativo', '<em>për ty</em> (per te), <em>për vajzën</em> (per la ragazza)'],
+                ['nga', 'da (provenienza)', 'Nominativo!', '<em>nga Italia</em> (dall\'Italia), <em>nga Shqipëria</em> (dall\'Albania)']
+              ]
+            }
+          }
+        ],
+        italianNote: '<strong>Trucco d\'oro:</strong> Nota che la preposizione <strong>nga</strong> (da) regge il <strong>Nominativo</strong>! Quindi si dice <em>Jam nga Italia</em> (non "Italinë"). Invece <strong>në</strong> (in) vuole l\'Accusativo: <em>Jetoj në Itali</em> (forma indeterminata) o <em>Shkoj në Tiranë</em>.',
+        quiz: [
+          { q: 'Qual è l\'accusativo determinato di "mik" (amico) nella frase "Shoh ___" (Vedo l\'amico)?', opts: ['miku', 'mikut', 'mikun', 'mik'], ans: 2, exp: 'All\'accusativo singolare determinato i maschili aggiungono "-n" alla forma del nominativo: miku -> mikun.' },
+          { q: 'Come si dice "il libro della ragazza" (libri + vajzë)?', opts: ['libri i vajza', 'libri i vajzës', 'libri i vajzën', 'libri me vajzë'], ans: 1, exp: 'Il genitivo femminile determinato termina in "-s" / "-ës" preceduto dall\'articolo connettivo "i/e": libri i vajzës.' },
+          { q: 'Quale preposizione richiede il Nominativo?', opts: ['me', 'për', 'në', 'nga'], ans: 3, exp: '"Nga" (da, provenienza) richiede sempre il caso Nominativo (es. nga Italia, nga Tirana).' },
+          { q: 'Completa: "Shkoj në punë me ___" (Vado al lavoro con la ragazza)', opts: ['vajza', 'vajzën', 'vajzës', 'vajzë'], ans: 1, exp: '"Me" richiede l\'Accusativo. L\'accusativo determinato di vajzë è "vajzën".' }
+        ]
+      },
+      {
+        id: 5,
+        title: 'Numeri, Tempo e Vita Quotidiana',
+        subtitle: 'Contare fino a 100, i giorni della settimana e ordinare al bar',
+        xp: 60,
+        duration: '7 min',
+        theory: [
+          {
+            heading: 'I numeri da 0 a 100',
+            text: 'Da 11 a 19 si aggiunge <strong>-mbëdhjetë</strong> (letteralmente "su dieci"). Le decine si formano facilmente, con un\'eccezione storica per 20 (<em>njëzet</em>) e 40 (<em>dyzet</em>).',
+            table: {
+              headers: ['0 - 10', '11 - 19', 'Decine'],
+              rows: [
+                ['0 zero, 1 një, 2 dy, 3 tre/tri', '11 njëmbëdhjetë', '20 njëzet'],
+                ['4 katër, 5 pesë, 6 gjashtë', '12 dymbëdhjetë', '30 tridhjetë'],
+                ['7 shtatë, 8 tetë, 9 nëntë', '15 pesëmbëdhjetë', '40 dyzet'],
+                ['10 dhjetë', '18 tetëmbëdhjetë', '50 pesëdhjetë, 100 njëqind']
+              ]
+            }
+          },
+          {
+            heading: 'Giorni della settimana e frasi al bar',
+            text: 'I giorni della settimana sono sempre preceduti da <strong>e</strong> (tranne quando si dice "di lunedì" -> <em>të hënën</em>):',
+            table: {
+              headers: ['Giorni', 'Traduzione', 'Al bar / ristorante'],
+              rows: [
+                ['E hënë / E martë', 'Lunedì / Martedì', '<em>Sa kushton?</em> (Quanto costa?)'],
+                ['E mërkurë / E enjte', 'Mercoledì / Giovedì', '<em>Sa është ora?</em> (Che ore sono?)'],
+                ['E premte', 'Venerdì', '<em>Një kafe, ju lutem.</em> (Un caffè, per favore)'],
+                ['E shtunë / E diel', 'Sabato / Domenica', '<em>Faturën, ju lutem.</em> (Il conto, per favore)']
+              ]
+            }
+          }
+        ],
+        italianNote: '<strong>Curiosità sui numeri:</strong> Il numero 3 ha due forme: <strong>tre</strong> per il maschile (<em>tre djem</em> = tre ragazzi) e <strong>tri</strong> per il femminile (<em>tri vajza</em> = tre ragazze). Per tutti gli altri numeri non c\'è distinzione di genere!',
+        quiz: [
+          { q: 'Come si dice "20" in albanese?', opts: ['dydhjetë', 'njëzet', 'dyzet', 'njëqind'], ans: 1, exp: '20 è "njëzet" (e 40 è "dyzet", cioè "due ventine").' },
+          { q: 'Qual è il significato di "Sa kushton?"?', opts: ['Che ore sono?', 'Dove si trova?', 'Quanto costa?', 'Come stai?'], ans: 2, exp: '"Sa kushton?" significa "Quanto costa?".' },
+          { q: 'Come si dice "Sabato" in albanese?', opts: ['E premte', 'E shtunë', 'E diel', 'E hënë'], ans: 1, exp: '"E shtunë" è Sabato, "E diel" è Domenica.' },
+          { q: 'Come si chiede il conto al ristorante?', opts: ['Faturën, ju lutem', 'Ujë, ju lutem', 'Mirëdita', 'Sa është ora?'], ans: 0, exp: '"Faturën, ju lutem" significa "Il conto, per favore".' }
+        ]
+      },
+      {
+        id: 6,
+        title: 'Futuro, Passato e Negazione',
+        subtitle: 'Esprimere progetti futuri, azioni passate e frasi negative',
+        xp: 70,
+        duration: '9 min',
+        theory: [
+          {
+            heading: 'Il Futuro Semplice (do të + verbo)',
+            text: 'Formare il futuro in albanese è facilissimo! Basta mettere <strong>do të</strong> davanti al verbo al congiuntivo presente (che è quasi identico al presente indicativo, tranne alla 2ª/3ª singolare di alcuni verbi).',
+            table: {
+              headers: ['Albanese', 'Italiano'],
+              rows: [
+                ['Unë <strong>do të shkoj</strong> në Tiranë.', 'Io andrò a Tirana.'],
+                ['Ne <strong>do të hamë</strong> darkë.', 'Noi ceneremo (mangeremo cena).'],
+                ['Nesër <strong>do të punoj</strong>.', 'Domani lavorerò.'],
+                ['Ti <strong>do të flasësh</strong> shqip.', 'Tu parlerai albanese.']
+              ]
+            }
+          },
+          {
+            heading: 'Passato Prossimo (kam + participio) e Negazione',
+            text: 'Il passato prossimo usa sempre l\'ausiliare <strong>kam</strong> (avere) + participio passato (es. <em>shkuar</em> andato, <em>ngrënë</em> mangiato, <em>pirë</em> bevuto, <em>parë</em> visto, <em>punuar</em> lavorato). Per negare una frase si usa <strong>nuk</strong> (oppure <strong>s\'</strong> nel parlato) prima del verbo.',
+            table: {
+              headers: ['Struttura', 'Esempio', 'Traduzione'],
+              rows: [
+                ['Passato prossimo', 'Unë <strong>kam shkuar</strong> në Durrës.', 'Sono andato a Durazzo.'],
+                ['Passato prossimo', 'Ajo <strong>ka pirë</strong> një kafe.', 'Lei ha bevuto un caffè.'],
+                ['Negazione (nuk)', 'Unë <strong>nuk</strong> flas gjermanisht.', 'Io non parlo tedesco.'],
+                ['Negazione (s\')', '<strong>S\'</strong>kam kohë sot.', 'Non ho tempo oggi.']
+              ]
+            }
+          }
+        ],
+        italianNote: '<strong>Attenzione!</strong> In italiano usiamo "essere" per verbi di movimento ("sono andato"). In albanese invece si usa <strong>SEMPRE "kam" (avere)</strong> per tutti i verbi attivi al passato prossimo: <em>Kam shkuar</em> = letteralmente "Ho andato" -> "Sono andato"!',
+        quiz: [
+          { q: 'Come si forma il futuro di "Unë punoj" (Io lavoro)?', opts: ['Unë kam punuar', 'Unë do të punoj', 'Unë nuk punoj', 'Unë po punoj'], ans: 1, exp: 'Il futuro si forma con "do të" + verbo: "Unë do të punoj".' },
+          { q: 'Come si traduce "Io sono andato a Tirana"?', opts: ['Unë jam shkuar në Tiranë', 'Unë kam shkuar në Tiranë', 'Unë do të shkoj në Tiranë', 'Unë shkoj në Tiranë'], ans: 1, exp: 'In albanese il passato prossimo attivo usa sempre "kam": "Unë kam shkuar".' },
+          { q: 'Come si nega correttamente "Unë kuptoj" (Io capisco)?', opts: ['Unë jo kuptoj', 'Unë nuk kuptoj', 'Unë kuptoj jo', 'Unë mos kuptoj'], ans: 1, exp: 'La negazione davanti ai verbi all\'indicativo è "nuk" (o "s\'"): "Unë nuk kuptoj".' },
+          { q: 'Cosa significa "S\'ka problem"?', opts: ['C\'è un problema', 'Nessun problema / Non c\'è problema', 'Che problema?', 'Ho un problema'], ans: 1, exp: '"S\'" è la forma contratta di "nuk", quindi "S\'ka problem" = Non c\'è problema!' }
+        ]
+      }
+    ];
+
+    // --- VOCABOLARIO FLASHCARD (74 PAROLE IN 7 CATEGORIE) ---
+    const VOCAB_DATA = [
+      // Saluti e Basi (12)
+      { id: 'v1', cat: 'Saluti e Basi', sq: 'Përshëndetje', it: 'Ciao / Salve', pron: 'për-shën-dèt-ie', exSq: 'Përshëndetje, si jeni sot?', exIt: 'Salve, come sta oggi?' },
+      { id: 'v2', cat: 'Saluti e Basi', sq: 'Mirëmëngjes', it: 'Buongiorno (mattina)', pron: 'mi-rë-mën-ghès', exSq: 'Mirëmëngjes! A do një kafe?', exIt: 'Buongiorno! Vuoi un caffè?' },
+      { id: 'v3', cat: 'Saluti e Basi', sq: 'Mirëdita', it: 'Buongiorno', pron: 'mi-rë-dì-ta', exSq: 'Mirëdita, mirë se erdhët!', exIt: 'Buongiorno, benvenuti!' },
+      { id: 'v4', cat: 'Saluti e Basi', sq: 'Mirëmbrëma', it: 'Buonasera', pron: 'mi-rëm-brë-ma', exSq: 'Mirëmbrëma, një tavolinë për dy.', exIt: 'Buonasera, un tavolo per due.' },
+      { id: 'v5', cat: 'Saluti e Basi', sq: 'Natën e mirë', it: 'Buonanotte', pron: 'nà-tën e mir', exSq: 'Natën e mirë, gjumë të ëmbël!', exIt: 'Buonanotte, sogni d\'oro!' },
+      { id: 'v6', cat: 'Saluti e Basi', sq: 'Faleminderit', it: 'Grazie', pron: 'fa-le-min-dè-rit', exSq: 'Faleminderit shumë për ndihmën!', exIt: 'Grazie mille per l\'aiuto!' },
+      { id: 'v7', cat: 'Saluti e Basi', sq: 'Ju lutem', it: 'Per favore / Prego', pron: 'iu lù-tem', exSq: 'Një gotë ujë, ju lutem.', exIt: 'Un bicchiere d\'acqua, per favore.' },
+      { id: 'v8', cat: 'Saluti e Basi', sq: 'Më falni', it: 'Mi scusi', pron: 'më fàl-ni', exSq: 'Më falni, ku është qendra?', exIt: 'Mi scusi, dov\'è il centro?' },
+      { id: 'v9', cat: 'Saluti e Basi', sq: 'Po / Jo', it: 'Sì / No', pron: 'po / io', exSq: 'Po, unë flas pak shqip.', exIt: 'Sì, parlo un po\' di albanese.' },
+      { id: 'v10', cat: 'Saluti e Basi', sq: 'Mirupafshim', it: 'Arrivederci', pron: 'mi-ru-pàf-shim', exSq: 'Mirupafshim, shihemi nesër!', exIt: 'Arrivederci, ci vediamo domani!' },
+      { id: 'v11', cat: 'Saluti e Basi', sq: 'Mirë se erdhët', it: 'Benvenuti', pron: 'mir se èr-dhët', exSq: 'Mirë se erdhët në Shqipëri!', exIt: 'Benvenuti in Albania!' },
+      { id: 'v12', cat: 'Saluti e Basi', sq: 'Tungjatjeta', it: 'Ciao (tradizionale)', pron: 'tun-ghiat-iè-ta', exSq: 'Tungjatjeta, miku im!', exIt: 'Ciao (che la tua vita sia lunga), amico mio!' },
+
+      // Famiglia e Persone (10)
+      { id: 'v13', cat: 'Famiglia e Persone', sq: 'Familje', it: 'Famiglia', pron: 'fa-mìl-ie', exSq: 'Kam një familje të madhe.', exIt: 'Ho una famiglia numerosa.' },
+      { id: 'v14', cat: 'Famiglia e Persone', sq: 'Nënë / Mami', it: 'Madre / Mamma', pron: 'nën / mà-mi', exSq: 'Nëna ime gatuan shumë mirë.', exIt: 'Mia madre cucina benissimo.' },
+      { id: 'v15', cat: 'Famiglia e Persone', sq: 'Baba / Babi', it: 'Padre / Papà', pron: 'ba-bà / bà-bi', exSq: 'Babai im punon në Tiranë.', exIt: 'Mio padre lavora a Tirana.' },
+      { id: 'v16', cat: 'Famiglia e Persone', sq: 'Vëlla', it: 'Fratello', pron: 'vë-llà', exSq: 'Kam një vëlla më të vogël.', exIt: 'Ho un fratello più piccolo.' },
+      { id: 'v17', cat: 'Famiglia e Persone', sq: 'Motër', it: 'Sorella', pron: 'mò-tër', exSq: 'Motra ime jeton në Itali.', exIt: 'Mia sorella vive in Italia.' },
+      { id: 'v18', cat: 'Famiglia e Persone', sq: 'Mik / Shoqe', it: 'Amico / Amica', pron: 'mik / shò-cie', exSq: 'Ai është miku im më i mirë.', exIt: 'Lui è il mio migliore amico.' },
+      { id: 'v19', cat: 'Famiglia e Persone', sq: 'Djalë', it: 'Ragazzo / Figlio', pron: 'diàl', exSq: 'Djali po lexon një libër.', exIt: 'Il ragazzo sta leggendo un libro.' },
+      { id: 'v20', cat: 'Famiglia e Persone', sq: 'Vajzë', it: 'Ragazza / Figlia', pron: 'vàiz', exSq: 'Vajza flet italisht shumë mirë.', exIt: 'La ragazza parla italiano molto bene.' },
+      { id: 'v21', cat: 'Famiglia e Persone', sq: 'Gjysh / Gjyshe', it: 'Nonno / Nonna', pron: 'ghiush / ghiù-she', exSq: 'Gjyshja ime bën byrek të shijshëm.', exIt: 'Mia nonna fa un byrek delizioso.' },
+      { id: 'v22', cat: 'Famiglia e Persone', sq: 'Njeri', it: 'Persona / Uomo', pron: 'gne-rì', exSq: 'Ai është një njeri shumë i mirë.', exIt: 'Lui è una bravissima persona.' },
+
+      // Cibo e Ristorante (12)
+      { id: 'v23', cat: 'Cibo e Ristorante', sq: 'Ujë', it: 'Acqua', pron: 'ui', exSq: 'Dua një shishe ujë pa gaz.', exIt: 'Voglio una bottiglia d\'acqua naturale.' },
+      { id: 'v24', cat: 'Cibo e Ristorante', sq: 'Bukë', it: 'Pane', pron: 'buk', exSq: 'Buka është e ngrohtë.', exIt: 'Il pane è caldo.' },
+      { id: 'v25', cat: 'Cibo e Ristorante', sq: 'Kafe', it: 'Caffè', pron: 'ka-fè', exSq: 'A pimë një kafe bashkë?', exIt: 'Beviamo un caffè insieme?' },
+      { id: 'v26', cat: 'Cibo e Ristorante', sq: 'Verë', it: 'Vino', pron: 'ver', exSq: 'Një gotë verë të kuqe, ju lutem.', exIt: 'Un bicchiere di vino rosso, per favore.' },
+      { id: 'v27', cat: 'Cibo e Ristorante', sq: 'Birrë', it: 'Birra', pron: 'birr', exSq: 'Birra është shumë e ftohtë.', exIt: 'La birra è molto fredda.' },
+      { id: 'v28', cat: 'Cibo e Ristorante', sq: 'Mish', it: 'Carne', pron: 'mish', exSq: 'Mishi i qengjit është tradicional.', exIt: 'La carne d\'agnello è tradizionale.' },
+      { id: 'v29', cat: 'Cibo e Ristorante', sq: 'Peshk', it: 'Pesce', pron: 'peshk', exSq: 'Në bregdet hahet peshk i freskët.', exIt: 'Sulla costa si mangia pesce fresco.' },
+      { id: 'v30', cat: 'Cibo e Ristorante', sq: 'Djathë', it: 'Formaggio', pron: 'diàth', exSq: 'Sallatë me djathë të bardhë.', exIt: 'Insalata con formaggio bianco.' },
+      { id: 'v31', cat: 'Cibo e Ristorante', sq: 'Byrek', it: 'Torta salata tipica', pron: 'bü-rèk', exSq: 'Një byrek me spinaq, ju lutem.', exIt: 'Un byrek agli spinaci, per favore.' },
+      { id: 'v32', cat: 'Cibo e Ristorante', sq: 'Mëngjes / Drekë / Darkë', it: 'Colazione / Pranzo / Cena', pron: 'mën-ghès / drek / dark', exSq: 'Çfarë do të hamë për darkë?', exIt: 'Cosa mangeremo per cena?' },
+      { id: 'v33', cat: 'Cibo e Ristorante', sq: 'Faturë', it: 'Conto / Ricevuta', pron: 'fa-tùr', exSq: 'Mund të marr faturën, ju lutem?', exIt: 'Posso avere il conto, per favore?' },
+      { id: 'v34', cat: 'Cibo e Ristorante', sq: 'I shijshëm', it: 'Delizioso / Saporito', pron: 'i shi-ishëm', exSq: 'Ushqimi ishte shumë i shijshëm!', exIt: 'Il cibo era davvero delizioso!' },
+
+      // Viaggi e Città (10)
+      { id: 'v35', cat: 'Viaggi e Città', sq: 'Qytet', it: 'Città', pron: 'ciü-tèt', exSq: 'Tirana është një qytet i gjallë.', exIt: 'Tirana è una città vivace.' },
+      { id: 'v36', cat: 'Viaggi e Città', sq: 'Rrugë', it: 'Strada', pron: 'rrug', exSq: 'Kjo rrugë të çon në qendër.', exIt: 'Questa strada porta in centro.' },
+      { id: 'v37', cat: 'Viaggi e Città', sq: 'Shesh', it: 'Piazza', pron: 'shesh', exSq: 'Sheshi Skënderbej është në qendër.', exIt: 'Piazza Skanderbeg è in centro.' },
+      { id: 'v38', cat: 'Viaggi e Città', sq: 'Det / Plazh', it: 'Mare / Spiaggia', pron: 'det / plaj', exSq: 'Në verë shkojmë në plazh.', exIt: 'In estate andiamo in spiaggia.' },
+      { id: 'v39', cat: 'Viaggi e Città', sq: 'Mal', it: 'Montagna', pron: 'mal', exSq: 'Alpet Shqiptare kanë male të larta.', exIt: 'Le Alpi Albanesi hanno montagne alte.' },
+      { id: 'v40', cat: 'Viaggi e Città', sq: 'Aeroport', it: 'Aeroporto', pron: 'a-e-ro-pòrt', exSq: 'Autobusi shkon në aeroport.', exIt: 'L\'autobus va all\'aeroporto.' },
+      { id: 'v41', cat: 'Viaggi e Città', sq: 'Biletë', it: 'Biglietto', pron: 'bi-lèt', exSq: 'Sa kushton një biletë për në Berat?', exIt: 'Quanto costa un biglietto per Berat?' },
+      { id: 'v42', cat: 'Viaggi e Città', sq: 'Djathtas / Majtas', it: 'A destra / A sinistra', pron: 'diàth-tas / mài-tas', exSq: 'Kthehuni djathtas te semafori.', exIt: 'Giri a destra al semaforo.' },
+      { id: 'v43', cat: 'Viaggi e Città', sq: 'Drejt', it: 'Dritto', pron: 'dreit', exSq: 'Ecni drejt për pesë minuta.', exIt: 'Cammini dritto per cinque minuti.' },
+      { id: 'v44', cat: 'Viaggi e Città', sq: 'Shtëpi', it: 'Casa', pron: 'shtë-pì', exSq: 'Shtëpia ime është afër parkut.', exIt: 'Casa mia è vicino al parco.' },
+
+      // Verbi Essenziali (10)
+      { id: 'v45', cat: 'Verbi Essenziali', sq: 'Jam', it: 'Essere (io sono)', pron: 'iam', exSq: 'Unë jam nga Italia.', exIt: 'Io sono dell\'Italia.' },
+      { id: 'v46', cat: 'Verbi Essenziali', sq: 'Kam', it: 'Avere (io ho)', pron: 'kam', exSq: 'Kam dy bileta për koncert.', exIt: 'Ho due biglietti per il concerto.' },
+      { id: 'v47', cat: 'Verbi Essenziali', sq: 'Flas', it: 'Parlare (io parlo)', pron: 'flas', exSq: 'A flisni italisht?', exIt: 'Parlate italiano?' },
+      { id: 'v48', cat: 'Verbi Essenziali', sq: 'Kuptoj', it: 'Capire (io capisco)', pron: 'kup-tòi', exSq: 'Nuk e kuptoj këtë fjalë.', exIt: 'Non capisco questa parola.' },
+      { id: 'v49', cat: 'Verbi Essenziali', sq: 'Shkoj', it: 'Andare (io vado)', pron: 'shkòi', exSq: 'Nesër shkoj në Shkodër.', exIt: 'Domani vado a Scutari.' },
+      { id: 'v50', cat: 'Verbi Essenziali', sq: 'Dua', it: 'Volere / Amare', pron: 'dùa', exSq: 'Të dua shumë!', exIt: 'Ti amo tanto!' },
+      { id: 'v51', cat: 'Verbi Essenziali', sq: 'Ha / Pi', it: 'Mangiare / Bere', pron: 'ha / pi', exSq: 'Ha bukë dhe pi ujë.', exIt: 'Mangio pane e bevo acqua.' },
+      { id: 'v52', cat: 'Verbi Essenziali', sq: 'Punoj', it: 'Lavorare', pron: 'pu-nòi', exSq: 'Punoj nga e hëna në të premte.', exIt: 'Lavoro dal lunedì al venerdì.' },
+      { id: 'v53', cat: 'Verbi Essenziali', sq: 'Mësoj', it: 'Imparare / Studiare', pron: 'më-sòi', exSq: 'Mësoj shqip çdo ditë.', exIt: 'Imparo l\'albanese ogni giorno.' },
+      { id: 'v54', cat: 'Verbi Essenziali', sq: 'Shoh', it: 'Vedere', pron: 'shoh', exSq: 'Shoh detin nga dritarja.', exIt: 'Vedo il mare dalla finestra.' },
+
+      // Aggettivi e Opposti (10)
+      { id: 'v55', cat: 'Aggettivi e Opposti', sq: 'I mirë / I keq', it: 'Buono / Cattivo', pron: 'i mir / i kec', exSq: 'Sot është kohë e mirë.', exIt: 'Oggi è bel tempo.' },
+      { id: 'v56', cat: 'Aggettivi e Opposti', sq: 'I madh / I vogël', it: 'Grande / Piccolo', pron: 'i madh / i vò-gël', exSq: 'Një qen i madh dhe një mace e vogël.', exIt: 'Un cane grande e un gatto piccolo.' },
+      { id: 'v57', cat: 'Aggettivi e Opposti', sq: 'I bukur', it: 'Bello', pron: 'i bù-kur', exSq: 'Shqipëria është shumë e bukur!', exIt: 'L\'Albania è bellissima!' },
+      { id: 'v58', cat: 'Aggettivi e Opposti', sq: 'I nxehtë / I ftohtë', it: 'Caldo / Freddo', pron: 'i ndzèht / i ftoht', exSq: 'Kafeja është e nxehtë.', exIt: 'Il caffè è caldo.' },
+      { id: 'v59', cat: 'Aggettivi e Opposti', sq: 'I ri / I vjetër', it: 'Nuovo-Giovane / Vecchio', pron: 'i ri / i viè-tër', exSq: 'Kam një libër të ri.', exIt: 'Ho un libro nuovo.' },
+      { id: 'v60', cat: 'Aggettivi e Opposti', sq: 'I lehtë / I vështirë', it: 'Facile / Difficile', pron: 'i leht / i vësh-tìr', exSq: 'Kjo gjuhë nuk është shumë e vështirë.', exIt: 'Questa lingua non è molto difficile.' },
+      { id: 'v61', cat: 'Aggettivi e Opposti', sq: 'I lirë / I shtrenjtë', it: 'Economico-Libero / Costoso', pron: 'i lir / i shtrèint', exSq: 'Ky restorant është i lirë.', exIt: 'Questo ristorante è economico.' },
+      { id: 'v62', cat: 'Aggettivi e Opposti', sq: 'Afër / Larg', it: 'Vicino / Lontano', pron: 'à-fër / larg', exSq: 'A është larg hoteli?', exIt: 'È lontano l\'hotel?' },
+      { id: 'v63', cat: 'Aggettivi e Opposti', sq: 'Shpejt / Ngadalë', it: 'Veloce / Lentamente', pron: 'shpeit / nga-dàl', exSq: 'Flisni më ngadalë, ju lutem.', exIt: 'Parli più lentamente, per favore.' },
+      { id: 'v64', cat: 'Aggettivi e Opposti', sq: 'I lumtur', it: 'Felice', pron: 'i lùm-tur', exSq: 'Jam shumë i lumtur që jam këtu.', exIt: 'Sono molto felice di essere qui.' },
+
+      // Espressioni Quotidiane (10)
+      { id: 'v65', cat: 'Espressioni Quotidiane', sq: 'Të bëftë mirë!', it: 'Buon appetito!', pron: 'të bëft mir', exSq: 'Të bëftë mirë! — Faleminderit!', exIt: 'Buon appetito! — Grazie!' },
+      { id: 'v66', cat: 'Espressioni Quotidiane', sq: 'Gëzuar!', it: 'Cin cin! / Auguri!', pron: 'gë-zùar', exSq: 'Gëzuar për miqësinë tonë!', exIt: 'Cin cin alla nostra amicizia!' },
+      { id: 'v67', cat: 'Espressioni Quotidiane', sq: 'Urdhëro!', it: 'Prego / Ecco a lei!', pron: 'ur-dhë-rò', exSq: 'Urdhëro kafja juaj.', exIt: 'Ecco a lei il suo caffè.' },
+      { id: 'v68', cat: 'Espressioni Quotidiane', sq: 'S\'ka gjë / S\'ka problem', it: 'Di niente / Nessun problema', pron: 'ska ghië / ska pro-blèm', exSq: 'Më fal! — S\'ka gjë!', exIt: 'Scusami! — Non fa niente!' },
+      { id: 'v69', cat: 'Espressioni Quotidiane', sq: 'Nuk e di', it: 'Non lo so', pron: 'nuk e di', exSq: 'Më vjen keq, nuk e di.', exIt: 'Mi dispiace, non lo so.' },
+      { id: 'v70', cat: 'Espressioni Quotidiane', sq: 'Më vjen keq', it: 'Mi dispiace', pron: 'më vien kec', exSq: 'Më vjen keq që u vonova.', exIt: 'Mi dispiace di essere in ritardo.' },
+      { id: 'v71', cat: 'Espressioni Quotidiane', sq: 'Si thua?', it: 'Che ne dici?', pron: 'si thùa', exSq: 'Shkojmë në plazh, si thua?', exIt: 'Andiamo in spiaggia, che ne dici?' },
+      { id: 'v72', cat: 'Espressioni Quotidiane', sq: 'Paç fat!', it: 'Buona fortuna!', pron: 'pac fat', exSq: 'Paç fat në provim!', exIt: 'Buona fortuna per l\'esame!' },
+      { id: 'v73', cat: 'Espressioni Quotidiane', sq: 'Shihemi më vonë', it: 'Ci vediamo più tardi', pron: 'shi-hè-mi më von', exSq: 'Mirupafshim, shihemi më vonë!', exIt: 'Arrivederci, ci vediamo più tardi!' },
+      { id: 'v74', cat: 'Espressioni Quotidiane', sq: 'Kalofshi mirë!', it: 'Buon divertimento / Buona giornata!', pron: 'ka-lòf-shi mir', exSq: 'Kalofshi mirë në pushime!', exIt: 'Buon divertimento in vacanza!' }
+    ];
+
+    // --- PALESTRA DI ESERCIZI (QUIZ DATA) ---
+    const SENTENCE_BUILDER_DATA = [
+      { it: 'Io sono dell\'Italia.', sq: ['Unë', 'jam', 'nga', 'Italia'], distractors: ['në', 'je'], exp: '"Nga" significa "da" e regge il nominativo: Unë jam nga Italia.' },
+      { it: 'Voglio un caffè, per favore.', sq: ['Dua', 'një', 'kafe,', 'ju', 'lutem'], distractors: ['ujë', 'kam'], exp: '"Dua" = voglio, "një kafe" = un caffè, "ju lutem" = per favore.' },
+      { it: 'Domani andrò a Tirana.', sq: ['Nesër', 'do', 'të', 'shkoj', 'në', 'Tiranë'], distractors: ['kam', 'nga'], exp: 'Il futuro si costruisce con "do të" + verbo, e "në" indica stato/moto a luogo.' },
+      { it: 'Io non parlo bene albanese.', sq: ['Unë', 'nuk', 'flas', 'mirë', 'shqip'], distractors: ['jo', 'flet'], exp: 'La negazione davanti al verbo è "nuk" (non "jo").' },
+      { it: 'Il libro dell\'amico è nuovo.', sq: ['Libri', 'i', 'mikut', 'është', 'i', 'ri'], distractors: ['miku', 'janë'], exp: '"Libri" (il libro) + "i mikut" (genitivo: dell\'amico) + "është i ri" (è nuovo).' },
+      { it: 'Dove si trova Piazza Skanderbeg?', sq: ['Ku', 'është', 'Sheshi', 'Skënderbej?'], distractors: ['Çfarë', 'janë'], exp: '"Ku është...?" significa "Dov\'è...?"' },
+      { it: 'Noi abbiamo mangiato pane e formaggio.', sq: ['Ne', 'kemi', 'ngrënë', 'bukë', 'dhe', 'djathë'], distractors: ['jemi', 'pirë'], exp: 'Passato prossimo con "kam" (ne kemi) + participio "ngrënë" (mangiato).' }
+    ];
+
+    const GRAMMAR_CHALLENGE_DATA = [
+      { prompt: 'Completa con l\'articolo suffissato: "___ (Il ragazzo) po lexon."', opts: ['Djalë', 'Djali', 'Djalu', 'Djala'], ans: 1, exp: '"Djalë" è maschile: cade la -ë e si aggiunge "-i" -> Djali.' },
+      { prompt: 'Scegli il verbo corretto: "Ne ___ nga Milano." (Noi siamo di Milano)', opts: ['jam', 'jeni', 'jemi', 'janë'], ans: 2, exp: 'La 1ª persona plurale di "jam" (essere) è "jemi".' },
+      { prompt: 'Scegli la forma corretta: "Shoh ___ në rrugë." (Vedo l\'amico per strada)', opts: ['miku', 'mikun', 'mikut', 'mik'], ans: 1, exp: 'Dopo "shoh" (vedo) serve l\'Accusativo determinato: miku -> mikun.' },
+      { prompt: 'Completa la negazione: "Ajo ___ pi kafe." (Lei non beve caffè)', opts: ['jo', 'nuk', 'mos', 'pa'], ans: 1, exp: 'Con i verbi all\'indicativo si usa "nuk" (oppure "s\'") per negare.' },
+      { prompt: 'Scegli la preposizione corretta: "Ai vjen ___ Shqipëria." (Lui viene dall\'Albania)', opts: ['në', 'me', 'nga', 'për'], ans: 2, exp: '"Nga" indica provenienza ("da") e regge il nominativo (Shqipëria).' },
+      { prompt: 'Completa il futuro: "Nesër unë ___ shkoj në plazh."', opts: ['kam', 'do të', 'jam', 'të'], ans: 1, exp: 'Il futuro semplice si forma con la particella invariabile "do të" + verbo.' },
+      { prompt: 'Articolo femminile: "___ (La casa) është e madhe." (shtëpi)', opts: ['Shtëpija', 'Shtëpia', 'Shtëpii', 'Shtëpiu'], ans: 1, exp: 'I nomi femminili in -i accentata aggiungono semplicemente "-a": shtëpia.' },
+      { prompt: 'Passato prossimo: "Unë ___ punuar shumë sot." (Ho lavorato molto oggi)', opts: ['jam', 'kam', 'do të', 'ke'], ans: 1, exp: 'Il passato prossimo attivo usa sempre l\'ausiliare "kam": Unë kam punuar.' }
+    ];
+
+    // --- 4 DIALOGHI REALISTICI ---
+    const DIALOGUES_DATA = [
+      {
+        id: 'd1',
+        title: 'Al caffè a Tirana',
+        level: 'A1',
+        setting: 'Un bar nel quartiere Blloku di Tirana',
+        lines: [
+          { spk: 'Kamerieri', side: 'left', sq: 'Mirëmëngjes! Urdhëroni, çfarë dëshironi të pini?', pron: 'mi-rë-mën-ghès! ur-dhë-rò-ni, cfàr dë-shi-rò-ni të pì-ni?', it: 'Buongiorno! Prego, cosa desidera bere?' },
+          { spk: 'Marco', side: 'right', sq: 'Mirëmëngjes! Një kafe ekspres dhe një gotë ujë, ju lutem.', pron: 'mi-rë-mën-ghès! gnë ka-fè eks-près dhe gnë got ui, iu lù-tem.', it: 'Buongiorno! Un caffè espresso e un bicchiere d\'acqua, per favore.' },
+          { spk: 'Kamerieri', side: 'left', sq: 'Ujin e doni të ftohtë apo normal?', pron: 'ùi-in e dò-ni të ftoht à-po nor-màl?', it: 'L\'acqua la vuole fredda o a temperatura ambiente?' },
+          { spk: 'Marco', side: 'right', sq: 'Normal, faleminderit. Sa kushton?', pron: 'nor-màl, fa-le-min-dè-rit. sa kush-tòn?', it: 'Normale, grazie. Quanto costa?' },
+          { spk: 'Kamerieri', side: 'left', sq: 'Njëqind e pesëdhjetë lekë. Urdhëro, të bëftë mirë!', pron: 'gnë-cìnd e pe-së-dhièt lek. ur-dhë-rò, të bëft mir!', it: 'Centocinquanta lek. Ecco a lei, buon appetito (che le faccia bene)!' }
+        ],
+        notes: [
+          '<strong>Urdhëro / Urdhëroni</strong>: letteralmente "ordini!", ma in albanese è la formula più gentile per dire "Prego", "Mi dica" o "Ecco a lei".',
+          '<strong>Të bëftë mirë!</strong>: si usa non solo per il cibo, ma anche quando qualcuno beve un caffè o un bicchiere d\'acqua!'
+        ]
+      },
+      {
+        id: 'd2',
+        title: 'Presentarsi a nuovi amici',
+        level: 'A1',
+        setting: 'Una serata tra amici sul lungomare di Valona',
+        lines: [
+          { spk: 'Elira', side: 'left', sq: 'Përshëndetje! Unë quhem Elira. Si quhesh ti?', pron: 'për-shën-dèt-ie! un ciù-hem e-lì-ra. si ciù-hesh ti?', it: 'Ciao! Mi chiamo Elira. Come ti chiami tu?' },
+          { spk: 'Giulia', side: 'right', sq: 'Përshëndetje Elira! Unë jam Giulia. Gëzohem që të njoh!', pron: 'për-shën-dèt-ie e-lì-ra! un iam giù-lia. gë-zò-hem cië të gnoh!', it: 'Ciao Elira! Io sono Giulia. Piacere di conoscerti!' },
+          { spk: 'Elira', side: 'left', sq: 'Gëzohem edhe unë! Nga je, Giulia? Flet shumë mirë shqip!', pron: 'gë-zò-hem è-dhe un! nga ie, giù-lia? flet scium mir scip!', it: 'Piacere anche mio! Di dove sei, Giulia? Parli molto bene albanese!' },
+          { spk: 'Giulia', side: 'right', sq: 'Faleminderit! Jam nga Italia, por po mësoj shqip sepse më pëlqen shumë.', pron: 'fa-le-min-dè-rit! iam nga i-ta-lìa, por po më-sòi scip sep-sè më pël-cièn scium.', it: 'Grazie! Sono italiana, ma sto imparando l\'albanese perché mi piace molto.' },
+          { spk: 'Elira', side: 'left', sq: 'Bravo! Mirë se erdhe në Shqipëri!', pron: 'brà-vo! mir se èr-dhe në sci-pë-rì!', it: 'Brava! Benvenuta in Albania!' }
+        ],
+        notes: [
+          '<strong>Po mësoj</strong>: la particella <em>po</em> davanti al verbo al presente indica un\'azione in corso ("sto imparando"), proprio come lo "stare + gerundio" italiano.',
+          '<strong>Mirë se erdhe</strong> (tu) / <strong>Mirë se erdhët</strong> (voi): è il caloroso "Benvenuto/a" albanese.'
+        ]
+      },
+      {
+        id: 'd3',
+        title: 'Chiedere indicazioni in città',
+        level: 'A2',
+        setting: 'Nel centro storico di Berat',
+        lines: [
+          { spk: 'Turisti', side: 'right', sq: 'Më falni, a mund të më ndihmoni? Ku është kalaja e Beratit?', pron: 'më fàl-ni, a mund të më ndi-hmò-ni? ku ësht ka-là-ia e be-rà-tit?', it: 'Mi scusi, può aiutarmi? Dov\'è il castello di Berat?' },
+          { spk: 'Banori', side: 'left', sq: 'Patjetër! Ecni drejt kësaj rruge për rreth pesë minuta.', pron: 'pat-iè-tër! ètz-ni dreit kë-sài rrù-ge për rreth pes mi-nù-ta.', it: 'Certamente! Cammini dritto per questa strada per circa cinque minuti.' },
+          { spk: 'Turisti', side: 'right', sq: 'Dhe pastaj? A duhet të kthehem djathtas apo majtas?', pron: 'dhe pas-tài? a dù-het të kthè-hem diàth-tas à-po mài-tas?', it: 'E poi? Devo girare a destra o a sinistra?' },
+          { spk: 'Banori', side: 'left', sq: 'Kthehuni majtas te ura e vjetër dhe pastaj ngjituni lart. Nuk është larg.', pron: 'kthè-hu-ni mài-tas te ù-ra e viè-tër dhe pas-tài nghì-tu-ni lart. nuk ësht larg.', it: 'Giri a sinistra al ponte vecchio e poi salga su. Non è lontano.' },
+          { spk: 'Turisti', side: 'right', sq: 'Shumë faleminderit! Ditë të mbarë!', pron: 'scium fa-le-min-dè-rit! dit të mbar!', it: 'Grazie mille! Buona giornata!' }
+        ],
+        notes: [
+          '<strong>A...</strong>: all\'inizio di una frase trasforma l\'affermazione in domanda chiusa (es. <em>A mund të...?</em> = Posso/Può...?).',
+          '<strong>Ditë të mbarë!</strong>: espressione molto elegante per augurare "Buona giornata" (letteralmente "giorno prospero/buono").'
+        ]
+      },
+      {
+        id: 'd4',
+        title: 'Al ristorante tradizionale',
+        level: 'A2',
+        setting: 'Una taverna tipica (Zgara / Restorant Tradicional)',
+        lines: [
+          { spk: 'Kamarieri', side: 'left', sq: 'Mirëmbrëma! A keni vendosur çfarë do të porosisni?', pron: 'mi-rëm-brë-ma! a kè-ni ven-dò-sur cfàr do të po-ro-sìs-ni?', it: 'Buonasera! Avete deciso cosa ordinare?' },
+          { spk: 'Klienti', side: 'right', sq: 'Po! Për fillim duam një sallatë fshati dhe tavë kosi.', pron: 'po! për fi-llìm dùam gnë sa-llàt fshà-ti dhe tav kò-si.', it: 'Sì! Per iniziare vogliamo un\'insalata contadina e una tavë kosi.' },
+          { spk: 'Kamarieri', side: 'left', sq: 'Zgjedhje e shkëlqyer! Po për të pirë?', pron: 'zghièdh-ie e shkël-ciüer! po për të pir?', it: 'Scelta eccellente! E da bere?' },
+          { spk: 'Klienti', side: 'right', sq: 'Një shishe ujë me gaz dhe dy gota verë të kuqe shqiptare.', pron: 'gnë shì-she ui me gaz dhe dü gò-ta ver të kù-cie scip-tà-re.', it: 'Una bottiglia d\'acqua frizzante e due calici di vino rosso albanese.' },
+          { spk: 'Kamarieri', side: 'left', sq: 'Shumë mirë, vjen menjëherë! Gëzuar dhe ju bëftë mirë!', pron: 'scium mir, vien me-gnë-hèr! gë-zùar dhe iu bëft mir!', it: 'Benissimo, arriva subito! Cin cin e buon appetito!' }
+        ],
+        notes: [
+          '<strong>Tavë kosi</strong>: uno dei piatti nazionali albanesi (agnello al forno con yogurt e riso, tipico di Elbasan).',
+          '<strong>Ju bëftë mirë!</strong>: forma al plurale/formale di <em>Të bëftë mirë!</em>.'
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       2. STATO APPLICAZIONE E LOCALSTORAGE
+       ========================================================================= */
+
+    const STORAGE_KEY = 'meso_shqip_state_v1';
+
+    const DEFAULT_STATE = {
+      xp: 0,
+      completedLessons: [],
+      wordStatus: {}, // { v1: 'review' | 'almost' | 'mastered' }
+      quizStats: { answered: 0, correct: 0 },
+      streak: 1,
+      lastStudyDate: new Date().toISOString().slice(0, 10),
+      installGuideDismissed: false
+    };
+
+    let state = loadState();
+    let activeTab = 'dashboard';
+
+    // Rilevamento piattaforma e stato installazione PWA/Home
+    function detectPlatformTab() {
+      const ua = navigator.userAgent || '';
+      if (/android/i.test(ua)) return 'android';
+      return 'ios';
+    }
+
+    let installGuideTab = detectPlatformTab();
+    let deferredInstallPrompt = null;
+    const isStandaloneApp = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (activeTab === 'dashboard') renderApp();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      state.installGuideDismissed = true;
+      saveState();
+      showToast('Mëso Shqip aggiunta alla schermata Home!', 'success');
+      renderApp();
+    });
+
+    // Genera icona PNG 180x180 inline per iOS/Android Home Screen
+    function generateAppleTouchIcon() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+
+        // Sfondo rosso cremisi albanese
+        ctx.fillStyle = '#C8102E';
+        ctx.fillRect(0, 0, 180, 180);
+
+        // Cornice interna sottile
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(12, 12, 156, 156);
+
+        // Piccola stella stilizzata in alto
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.beginPath();
+        ctx.arc(90, 42, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Monogramma SQ
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 72px Inter, -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('SQ', 90, 102);
+
+        const link = document.getElementById('apple-touch-icon-link');
+        if (link) link.href = canvas.toDataURL('image/png');
+      } catch (e) {
+        // Fallback silenzioso se canvas non disponibile
+      }
+    }
+
+    // Stati temporanei UI
+    let alphaFilterSpecial = false;
+    let selectedAlphaIdx = 0;
+    let alphaQuizActive = false;
+    let alphaQuizIdx = 0;
+    let alphaQuizScore = 0;
+    let alphaQuizAnswered = false;
+
+    let activeLessonId = null;
+    let lessonQuizAnswers = {};
+    let lessonQuizSubmitted = false;
+
+    let flashCategory = 'Tutte';
+    let flashOnlyReview = false;
+    let flashDirection = 'sq-it'; // 'sq-it' | 'it-sq'
+    let flashIdx = 0;
+    let flashFlipped = false;
+
+    let quizMode = null; // 'mc' | 'builder' | 'grammar'
+    let quizItems = [];
+    let quizCurrent = 0;
+    let quizCombo = 0;
+    let quizSessionCorrect = 0;
+    let quizSessionXP = 0;
+    let quizAnswered = false;
+    let builderSelected = [];
+
+    let activeDialogueId = 'd1';
+    let dialogueShowAllIt = false;
+    let dialogueShowPron = true;
+    let dialogueRevealedLines = {};
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_STATE };
+        const parsed = JSON.parse(raw);
+        const merged = { ...DEFAULT_STATE, ...parsed };
+        // Aggiorna streak giornaliera
+        const today = new Date().toISOString().slice(0, 10);
+        if (merged.lastStudyDate !== today) {
+          const last = new Date(merged.lastStudyDate);
+          const now = new Date(today);
+          const diffDays = Math.round((now - last) / (1000 * 60 * 60 * 24));
+          if (diffDays === 1) {
+            merged.streak += 1;
+          } else if (diffDays > 1) {
+            merged.streak = 1;
+          }
+          merged.lastStudyDate = today;
+        }
+        return merged;
+      } catch (e) {
+        return { ...DEFAULT_STATE };
+      }
+    }
+
+    function saveState() {
+      try {
+        state.lastStudyDate = new Date().toISOString().slice(0, 10);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignora errori quota localStorage
+      }
+      updateHeaderAndSidebar();
+    }
+
+    function addXP(amount, reason = '') {
+      state.xp += amount;
+      saveState();
+      if (amount > 0) {
+        showToast(`+${amount} XP ${reason ? '— ' + reason : ''}`, 'amber');
+      }
+    }
+
+    function getLevelInfo(xp) {
+      if (xp < 150) return { name: 'Principiante A1', next: 150, prev: 0 };
+      if (xp < 400) return { name: 'Esploratore A2', next: 400, prev: 150 };
+      if (xp < 800) return { name: 'Conversatore B1', next: 800, prev: 400 };
+      return { name: 'Esperto Shqip B2', next: 1500, prev: 800 };
+    }
+
+    /* =========================================================================
+       3. SINTESI VOCALE (WEB SPEECH API CON FALLBACK ELEGANTE)
+       ========================================================================= */
+    let speechFallbackNotified = false;
+
+    function speakAlbanian(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Sintesi vocale non supportata da questo browser. Usa la guida fonetica!', 'info');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const voices = window.speechSynthesis.getVoices();
+        const sqVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('sq'));
+
+        if (sqVoice) {
+          utter.voice = sqVoice;
+          utter.lang = sqVoice.lang;
+        } else {
+          utter.lang = 'sq-AL';
+          utter.rate = 0.88;
+          if (!speechFallbackNotified) {
+            speechFallbackNotified = true;
+            showToast('Voce sq-AL non installata sul dispositivo: riproduzione con voce di sistema. Segui la guida fonetica!', 'info');
+          }
+        }
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        showToast('Impossibile riprodurre l\'audio al momento.', 'info');
+      }
+    }
+
+    // Pre-carica voci su alcuni browser
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    /* =========================================================================
+       4. TOAST & MODALE RESET
+       ========================================================================= */
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        amber: 'bg-amber-600 text-white',
+        info: 'bg-stone-800 text-white',
+        error: 'bg-crimson text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-sm font-semibold pointer-events-auto fade-in flex items-center justify-between gap-2`;
+      el.innerHTML = `<span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmResetProgress() {
+      state = { ...DEFAULT_STATE, wordStatus: {}, completedLessons: [], quizStats: { answered: 0, correct: 0 } };
+      saveState();
+      closeResetModal();
+      showToast('Tutti i progressi sono stati azzerati.', 'info');
+      renderApp();
+    }
+
+    /* =========================================================================
+       5. NAVIGAZIONE
+       ========================================================================= */
+    const NAV_ITEMS = [
+      { id: 'dashboard', label: 'Panoramica', short: 'Home', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>' },
+      { id: 'alphabet', label: 'Alfabeto (36)', short: 'Alfabeto', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/>' },
+      { id: 'lessons', label: 'Lezioni', short: 'Lezioni', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>' },
+      { id: 'vocab', label: 'Vocabolario', short: 'Parole', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>' },
+      { id: 'quiz', label: 'Quiz & Pratica', short: 'Quiz', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>' },
+      { id: 'dialogues', label: 'Dialoghi', short: 'Dialoghi', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>' }
+    ];
+
+    function setTab(tabId) {
+      activeTab = tabId;
+      if (tabId !== 'lessons') activeLessonId = null;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderApp();
+    }
+
+    function updateHeaderAndSidebar() {
+      const lvl = getLevelInfo(state.xp);
+      const pct = Math.min(100, Math.round(((state.xp - lvl.prev) / (lvl.next - lvl.prev)) * 100));
+
+      const sideLvl = document.getElementById('sidebar-level');
+      const sideXp = document.getElementById('sidebar-xp');
+      const sideBar = document.getElementById('sidebar-xp-bar');
+      const mobXp = document.getElementById('mobile-xp');
+      const mobStreak = document.getElementById('mobile-streak');
+
+      if (sideLvl) sideLvl.textContent = lvl.name;
+      if (sideXp) sideXp.textContent = `${state.xp} XP`;
+      if (sideBar) sideBar.style.width = `${pct}%`;
+      if (mobXp) mobXp.textContent = state.xp;
+      if (mobStreak) mobStreak.textContent = state.streak;
+
+      // Nascondi pulsanti "Installa su Home" se già aperta in modalità standalone
+      const sideInstallBtn = document.getElementById('sidebar-install-btn');
+      const mobInstallBtn = document.getElementById('mobile-install-btn');
+      if (sideInstallBtn) sideInstallBtn.classList.toggle('hidden', isStandaloneApp);
+      if (mobInstallBtn) mobInstallBtn.classList.toggle('hidden', isStandaloneApp);
+
+      // Render nav links
+      const dNav = document.getElementById('desktop-nav');
+      const mNav = document.getElementById('mobile-nav');
+
+      dNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = activeTab === item.id;
+        return `
+          <button onclick="setTab('${item.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${active ? 'bg-crimson-light text-crimson' : 'text-stone-600 hover:bg-stone-100 hover:text-ink'}">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="${active ? '2.2' : '1.8'}" viewBox="0 0 24 24">${item.icon}</svg>
+            <span>${item.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      mNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = activeTab === item.id;
+        return `
+          <button onclick="setTab('${item.id}')" class="flex flex-col items-center justify-center py-1.5 rounded-xl transition-all ${active ? 'text-crimson bg-crimson-light/70' : 'text-stone-500'}">
+            <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="${active ? '2.2' : '1.8'}" viewBox="0 0 24 24">${item.icon}</svg>
+            <span class="text-[10px] font-semibold leading-tight">${item.short}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================================
+       6. RENDERING DELLE 6 SEZIONI
+       ========================================================================= */
+
+    function renderApp() {
+      updateHeaderAndSidebar();
+      const main = document.getElementById('app-main');
+      switch (activeTab) {
+        case 'dashboard': main.innerHTML = renderDashboard(); break;
+        case 'alphabet': main.innerHTML = renderAlphabet(); break;
+        case 'lessons': main.innerHTML = activeLessonId ? renderLessonDetail(activeLessonId) : renderLessonsList(); break;
+        case 'vocab': main.innerHTML = renderVocab(); break;
+        case 'quiz': main.innerHTML = renderQuiz(); break;
+        case 'dialogues': main.innerHTML = renderDialogues(); break;
+      }
+    }
+
+    // ---------------- 1. DASHBOARD ----------------
+    function setInstallGuideTab(tab) {
+      installGuideTab = tab;
+      renderApp();
+    }
+
+    function dismissInstallGuide() {
+      state.installGuideDismissed = true;
+      saveState();
+      renderApp();
+    }
+
+    function openInstallGuide() {
+      state.installGuideDismissed = false;
+      activeTab = 'dashboard';
+      saveState();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderApp();
+    }
+
+    async function triggerNativeInstall() {
+      if (!deferredInstallPrompt) return;
+      try {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice.outcome === 'accepted') {
+          state.installGuideDismissed = true;
+          saveState();
+        }
+        deferredInstallPrompt = null;
+        renderApp();
+      } catch (e) {
+        showToast('Usa il menu del browser per aggiungere alla schermata Home.', 'info');
+      }
+    }
+
+    function renderInstallGuideBanner() {
+      if (isStandaloneApp || state.installGuideDismissed) return '';
+
+      const isIos = installGuideTab === 'ios';
+
+      return `
+        <div class="bg-white rounded-2xl border-2 border-crimson/20 p-5 sm:p-6 shadow-xs fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-borderc">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-crimson-light text-crimson flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+              </div>
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-ink">Installa Mëso Shqip sul telefono</h3>
+                <p class="text-xs sm:text-sm text-stone-600 mt-0.5">Salvala sulla schermata Home per aprirla a schermo intero come una vera app.</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${deferredInstallPrompt ? `
+                <button onclick="triggerNativeInstall()" class="px-3.5 py-2 rounded-xl bg-crimson hover:bg-crimson-dark text-white text-xs font-bold transition shadow-xs">
+                  Installa subito
+                </button>
+              ` : ''}
+              <button onclick="dismissInstallGuide()" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 text-xs font-bold transition">
+                Ho capito ✕
+              </button>
+            </div>
+          </div>
+
+          <!-- Switcher iPhone (Safari) / Android (Chrome) -->
+          <div class="mt-4 grid grid-cols-2 gap-2 p-1 bg-stone-100 rounded-xl max-w-md">
+            <button onclick="setInstallGuideTab('ios')" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 ${isIos ? 'bg-white text-ink shadow-xs' : 'text-stone-500 hover:text-ink'}">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.09-.52 2.72-1.3z"/></svg>
+              iPhone / iPad (Safari)
+            </button>
+            <button onclick="setInstallGuideTab('android')" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 ${!isIos ? 'bg-white text-ink shadow-xs' : 'text-stone-500 hover:text-ink'}">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.463 11.463 0 00-8.94 0L5.65 5.67c-.19-.28-.54-.37-.83-.22-.3.16-.42.54-.26.85l1.84 3.18C4.08 10.95 2.5 13.5 2.5 16.5h19c0-3-1.58-5.55-3.9-7.02zM9 13.75a.75.75 0 110-1.5.75.75 0 010 1.5zm6 0a.75.75 0 110-1.5.75.75 0 010 1.5z"/></svg>
+              Android (Chrome)
+            </button>
+          </div>
+
+          <!-- Passaggi numerati -->
+          ${isIos ? `
+            <ol class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-stone-700">
+              <li class="p-3 rounded-xl bg-stone-50 border border-borderc flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full bg-crimson text-white font-extrabold text-xs flex items-center justify-center shrink-0">1</span>
+                <span>Apri questa pagina in <strong>Safari</strong> (se sei nel browser interno di WhatsApp o Instagram, tocca l'icona della bussola per aprirla fuori).</span>
+              </li>
+              <li class="p-3 rounded-xl bg-stone-50 border border-borderc flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full bg-crimson text-white font-extrabold text-xs flex items-center justify-center shrink-0">2</span>
+                <span>Tocca l'icona <strong>Condividi</strong>
+                  <span class="inline-flex align-middle mx-0.5 p-1 rounded bg-white border border-borderc text-ink">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4"/></svg>
+                  </span>
+                  nella barra di Safari.
+                </span>
+              </li>
+              <li class="p-3 rounded-xl bg-stone-50 border border-borderc flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full bg-crimson text-white font-extrabold text-xs flex items-center justify-center shrink-0">3</span>
+                <span>Scorri il menu e tocca <strong>Aggiungi alla schermata Home</strong> (su versioni recenti di iOS può trovarsi sotto <em>Altro</em>).</span>
+              </li>
+              <li class="p-3 rounded-xl bg-stone-50 border border-borderc flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full bg-crimson text-white font-extrabold text-xs flex items-center justify-center shrink-0">4</span>
+                <span>Tocca <strong>Aggiungi</strong> in alto a destra: l'icona di <strong>Mëso Shqip</strong> apparirà sulla tua Home a schermo intero.</span>
+              </li>
+            </ol>
+          ` : `
+            <ol class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-stone-700">
+              <li class="p-3 rounded-xl bg-stone-50 border border-borderc flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full bg-crimson text-white font-extrabold text-xs flex items-center justify-center shrink-0">1</span>
+                <span>Apri questa pagina in <strong>Google Chrome</strong> sul tuo smartphone Android.</span>
+              </li>
+              <li class="p-3 rounded-xl bg-stone-50 border border-borderc flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full bg-crimson text-white font-extrabold text-xs flex items-center justify-center shrink-0">2</span>
+                <span>Tocca il menu con i <strong>tre puntini</strong>
+                  <span class="inline-flex align-middle mx-0.5 p-1 rounded bg-white border border-borderc text-ink">
+                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+                  </span>
+                  in alto a destra.
+                </span>
+              </li>
+              <li class="p-3 rounded-xl bg-stone-50 border border-borderc flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full bg-crimson text-white font-extrabold text-xs flex items-center justify-center shrink-0">3</span>
+                <span>Tocca <strong>Aggiungi a schermata Home</strong> (oppure <strong>Installa app</strong>).</span>
+              </li>
+              <li class="p-3 rounded-xl bg-stone-50 border border-borderc flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full bg-crimson text-white font-extrabold text-xs flex items-center justify-center shrink-0">4</span>
+                <span>Conferma con <strong>Aggiungi / Installa</strong> per avere <strong>Mëso Shqip</strong> direttamente sulla schermata Home.</span>
+              </li>
+            </ol>
+          `}
+        </div>
+      `;
+    }
+
+    function renderDashboard() {
+      const lvl = getLevelInfo(state.xp);
+      const pct = Math.min(100, Math.round(((state.xp - lvl.prev) / (lvl.next - lvl.prev)) * 100));
+      const masteredCount = Object.values(state.wordStatus).filter(s => s === 'mastered').length;
+      const reviewCount = Object.values(state.wordStatus).filter(s => s === 'review').length;
+      const accuracy = state.quizStats.answered > 0 ? Math.round((state.quizStats.correct / state.quizStats.answered) * 100) : 0;
+
+      // Parola del giorno deterministica in base al giorno dell'anno
+      const dayOfYear = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
+      const wotd = VOCAB_DATA[dayOfYear % VOCAB_DATA.length];
+
+      // Prossima lezione consigliata
+      const nextLesson = LESSONS_DATA.find(l => !state.completedLessons.includes(l.id)) || LESSONS_DATA[0];
+
+      return `
+        <div class="space-y-6 fade-in">
+          ${renderInstallGuideBanner()}
+          <!-- Hero benvenuto -->
+          <div class="bg-white rounded-2xl border border-borderc p-6 sm:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div>
+              <span class="inline-block text-xs font-bold uppercase tracking-wider text-crimson bg-crimson-light px-3 py-1 rounded-full mb-3">Mirë se erdhe!</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">Continua il tuo viaggio nell'albanese</h2>
+              <p class="text-stone-600 text-sm sm:text-base mt-1.5 max-w-xl">
+                Un passo al giorno per padroneggiare pronuncia, articoli suffissati, verbi e conversazione reale.
+              </p>
+            </div>
+            <div class="bg-stone-50 border border-borderc rounded-2xl p-4 min-w-[220px]">
+              <div class="flex items-center justify-between text-xs font-bold text-stone-500 mb-1">
+                <span>LIVELLO ATTUALE</span>
+                <span class="text-crimson">${pct}%</span>
+              </div>
+              <div class="text-lg font-extrabold text-ink mb-2">${lvl.name}</div>
+              <div class="w-full bg-stone-200 rounded-full h-2 overflow-hidden mb-1.5">
+                <div class="bg-crimson h-2 rounded-full transition-all duration-500" style="width:${pct}%"></div>
+              </div>
+              <div class="text-xs text-stone-500">${state.xp} / ${lvl.next} XP al prossimo livello</div>
+            </div>
+          </div>
+
+          <!-- 4 Card Statistiche -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl border border-borderc p-5 shadow-xs">
+              <div class="text-xs font-semibold text-stone-500 uppercase tracking-wide mb-1">Serie di studio</div>
+              <div class="text-2xl font-extrabold text-amber-600 flex items-center gap-1.5">🔥 ${state.streak} <span class="text-sm font-semibold text-stone-500">giorn${state.streak === 1 ? 'o' : 'i'}</span></div>
+            </div>
+            <div class="bg-white rounded-2xl border border-borderc p-5 shadow-xs">
+              <div class="text-xs font-semibold text-stone-500 uppercase tracking-wide mb-1">Lezioni completate</div>
+              <div class="text-2xl font-extrabold text-ink">${state.completedLessons.length} <span class="text-sm font-semibold text-stone-400">/ ${LESSONS_DATA.length}</span></div>
+            </div>
+            <div class="bg-white rounded-2xl border border-borderc p-5 shadow-xs">
+              <div class="text-xs font-semibold text-stone-500 uppercase tracking-wide mb-1">Parole padroneggiate</div>
+              <div class="text-2xl font-extrabold text-emerald-600">${masteredCount} <span class="text-sm font-semibold text-stone-400">/ ${VOCAB_DATA.length}</span></div>
+            </div>
+            <div class="bg-white rounded-2xl border border-borderc p-5 shadow-xs">
+              <div class="text-xs font-semibold text-stone-500 uppercase tracking-wide mb-1">Precisione Quiz</div>
+              <div class="text-2xl font-extrabold text-ink">${accuracy}% <span class="text-xs font-medium text-stone-400">(${state.quizStats.answered} risp.)</span></div>
+            </div>
+          </div>
+
+          <!-- Parola del Giorno + Accessi Rapidi -->
+          <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+            <!-- Parola del Giorno -->
+            <div class="lg:col-span-3 bg-white rounded-2xl border border-borderc p-6 shadow-xs flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <span class="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">Parola del Giorno</span>
+                  <span class="text-xs font-medium text-stone-400">${wotd.cat}</span>
+                </div>
+                <div class="flex items-start justify-between gap-4">
+                  <div>
+                    <h3 class="text-3xl font-extrabold text-ink">${wotd.sq}</h3>
+                    <p class="text-sm font-mono text-crimson mt-1">Pronuncia: [${wotd.pron}]</p>
+                    <p class="text-lg font-semibold text-stone-700 mt-2">${wotd.it}</p>
+                  </div>
+                  <button onclick="speakAlbanian('${wotd.sq.replace(/'/g, "\\'")}')" class="p-3.5 rounded-xl bg-crimson-light text-crimson hover:bg-crimson hover:text-white transition shrink-0" title="Ascolta pronuncia">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="mt-5 pt-4 border-t border-borderc bg-stone-50/70 -mx-6 -mb-6 px-6 py-4 rounded-b-2xl">
+                <p class="text-sm font-semibold text-ink">"${wotd.exSq}"</p>
+                <p class="text-xs text-stone-500 mt-0.5">${wotd.exIt}</p>
+              </div>
+            </div>
+
+            <!-- Accessi Rapidi -->
+            <div class="lg:col-span-2 flex flex-col gap-4">
+              <div class="bg-white rounded-2xl border border-borderc p-5 shadow-xs flex-1 flex flex-col justify-between">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-crimson">Prossima Lezione</span>
+                  <h4 class="text-lg font-bold text-ink mt-1">Unità ${nextLesson.id}: ${nextLesson.title}</h4>
+                  <p class="text-xs text-stone-500 mt-1">${nextLesson.subtitle}</p>
+                </div>
+                <button onclick="openLesson(${nextLesson.id})" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-crimson hover:bg-crimson-dark text-white text-sm font-bold transition flex items-center justify-center gap-2">
+                  Inizia Unità ${nextLesson.id}
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                </button>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-borderc p-5 shadow-xs flex items-center justify-between gap-4">
+                <div>
+                  <h4 class="text-base font-bold text-ink">Ripasso Flashcard</h4>
+                  <p class="text-xs text-stone-500 mt-0.5">${reviewCount > 0 ? `${reviewCount} parole segnate "Da rivedere"` : `${VOCAB_DATA.length} parole pronte da studiare`}</p>
+                </div>
+                <button onclick="setTab('vocab')" class="py-2.5 px-4 rounded-xl bg-stone-100 hover:bg-stone-200 text-ink text-sm font-bold transition shrink-0">
+                  Apri
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------------- 2. ALFABETO (36 LETTERE + MINI-QUIZ) ----------------
+    function renderAlphabet() {
+      const letters = alphaFilterSpecial ? ALPHABET_DATA.filter(l => l.special) : ALPHABET_DATA;
+      const current = ALPHABET_DATA[selectedAlphaIdx] || ALPHABET_DATA[0];
+
+      return `
+        <div class="space-y-6 fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-extrabold text-ink">Alfabeto Albanese (36 lettere)</h2>
+              <p class="text-sm text-stone-600 mt-1">L'albanese è fonetico: ogni lettera o digramma ha sempre lo stesso suono.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="toggleAlphaFilter()" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${alphaFilterSpecial ? 'bg-crimson text-white border-crimson' : 'bg-white text-stone-700 border-borderc hover:bg-stone-50'}">
+                ${alphaFilterSpecial ? '✓ Solo suoni speciali' : 'Filtra suoni speciali / diversi'}
+              </button>
+              <button onclick="startAlphaQuiz()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition">
+                🎯 Mini-Quiz Pronuncia
+              </button>
+            </div>
+          </div>
+
+          ${alphaQuizActive ? renderAlphaQuizBox() : ''}
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Griglia 36 Lettere -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-borderc p-4 sm:p-5 shadow-xs">
+              <div class="grid grid-cols-4 sm:grid-cols-6 gap-2">
+                ${letters.map(item => {
+                  const realIdx = ALPHABET_DATA.indexOf(item);
+                  const isSel = realIdx === selectedAlphaIdx;
+                  return `
+                    <button onclick="selectAlpha(${realIdx})" class="relative p-3 rounded-xl border text-center transition-all ${isSel ? 'bg-crimson text-white border-crimson shadow-sm scale-[1.02]' : item.special ? 'bg-crimson-light/50 border-red-200/80 text-ink hover:border-crimson' : 'bg-stone-50/70 border-borderc text-ink hover:border-stone-400'}">
+                      ${item.special && !isSel ? '<span class="absolute top-1 right-1.5 w-1.5 h-1.5 rounded-full bg-crimson"></span>' : ''}
+                      <div class="text-base font-extrabold">${item.letter.split(' ')[0]}</div>
+                      <div class="text-[11px] ${isSel ? 'text-red-100' : 'text-stone-400'} font-mono">${item.ipa}</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              <div class="mt-4 flex items-center gap-2 text-xs text-stone-500">
+                <span class="w-2.5 h-2.5 rounded-full bg-crimson inline-block"></span>
+                <span>Indica un suono diverso dall'italiano o un digramma (due lettere = un suono).</span>
+              </div>
+            </div>
+
+            <!-- Pannello Dettaglio Lettera -->
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-borderc p-6 shadow-xs h-fit sticky top-6">
+              <div class="flex items-start justify-between gap-4 mb-4">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider ${current.special ? 'text-crimson bg-crimson-light' : 'text-stone-500 bg-stone-100'} px-2.5 py-1 rounded-full">
+                    ${current.special ? 'Suono Speciale' : 'Suono Simile all\'Italiano'}
+                  </span>
+                  <h3 class="text-4xl font-extrabold text-ink mt-3">${current.letter}</h3>
+                  <p class="text-sm font-mono text-stone-400 mt-0.5">IPA: ${current.ipa}</p>
+                </div>
+                <button onclick="speakAlbanian('${current.examples[0].sq}')" class="p-3.5 rounded-xl bg-crimson-light text-crimson hover:bg-crimson hover:text-white transition" title="Ascolta esempio">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                </button>
+              </div>
+
+              <div class="bg-stone-50 border border-borderc rounded-xl p-4 mb-5">
+                <div class="text-xs font-bold text-stone-500 uppercase mb-1">Come pronunciarla</div>
+                <p class="text-sm text-ink leading-relaxed">${current.guide}</p>
+              </div>
+
+              <div>
+                <div class="text-xs font-bold text-stone-500 uppercase mb-2.5">Parole di esempio</div>
+                <div class="space-y-2.5">
+                  ${current.examples.map(ex => `
+                    <div class="flex items-center justify-between p-3 rounded-xl border border-borderc hover:bg-stone-50 transition">
+                      <div>
+                        <div class="font-bold text-ink">${ex.sq} <span class="text-stone-400 font-normal">—</span> <span class="text-stone-600 font-medium">${ex.it}</span></div>
+                        <div class="text-xs font-mono text-crimson mt-0.5">Si legge: [${ex.pron}]</div>
+                      </div>
+                      <button onclick="speakAlbanian('${ex.sq}')" class="p-2 rounded-lg text-stone-400 hover:text-crimson hover:bg-crimson-light transition" title="Ascolta">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                      </button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleAlphaFilter() {
+      alphaFilterSpecial = !alphaFilterSpecial;
+      renderApp();
+    }
+
+    function selectAlpha(idx) {
+      selectedAlphaIdx = idx;
+      renderApp();
+    }
+
+    function startAlphaQuiz() {
+      alphaQuizActive = true;
+      alphaQuizIdx = 0;
+      alphaQuizScore = 0;
+      alphaQuizAnswered = false;
+      renderApp();
+    }
+
+    function renderAlphaQuizBox() {
+      if (alphaQuizIdx >= ALPHABET_QUIZ.length) {
+        return `
+          <div class="bg-white rounded-2xl border-2 border-emerald-500 p-6 shadow-sm fade-in">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-lg font-extrabold text-ink">Mini-Quiz Pronuncia Completato! 🎉</h3>
+                <p class="text-sm text-stone-600 mt-1">Hai risposto correttamente a <strong>${alphaQuizScore} su ${ALPHABET_QUIZ.length}</strong> domande.</p>
+              </div>
+              <button onclick="alphaQuizActive=false; renderApp();" class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-sm font-bold text-ink">Chiudi</button>
+            </div>
+          </div>
+        `;
+      }
+      const item = ALPHABET_QUIZ[alphaQuizIdx];
+      return `
+        <div class="bg-white rounded-2xl border-2 border-amber-300 p-6 shadow-sm fade-in">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase text-amber-700">Mini-Quiz Pronuncia • Domanda ${alphaQuizIdx + 1}/${ALPHABET_QUIZ.length}</span>
+            <button onclick="alphaQuizActive=false; renderApp();" class="text-xs font-semibold text-stone-400 hover:text-ink">Chiudi ✕</button>
+          </div>
+          <p class="text-base font-bold text-ink mb-4">${item.q}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${item.opts.map((opt, i) => {
+              let cls = 'bg-stone-50 border-borderc hover:border-amber-400 text-ink';
+              if (alphaQuizAnswered !== false) {
+                if (i === item.ans) cls = 'bg-emerald-50 border-emerald-500 text-emerald-800';
+                else if (i === alphaQuizAnswered) cls = 'bg-red-50 border-crimson text-crimson';
+                else cls = 'bg-stone-50 border-borderc opacity-50';
+              }
+              return `<button ${alphaQuizAnswered !== false ? 'disabled' : ''} onclick="answerAlphaQuiz(${i})" class="p-3 rounded-xl border text-left text-sm font-semibold transition ${cls}">${opt}</button>`;
+            }).join('')}
+          </div>
+          ${alphaQuizAnswered !== false ? `
+            <div class="mt-4 p-3.5 rounded-xl bg-stone-50 border border-borderc flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <p class="text-xs text-stone-700"><strong>Spiegazione:</strong> ${item.exp}</p>
+              <button onclick="nextAlphaQuiz()" class="px-4 py-2 rounded-xl bg-crimson text-white text-xs font-bold shrink-0">Avanti →</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function answerAlphaQuiz(choice) {
+      const item = ALPHABET_QUIZ[alphaQuizIdx];
+      alphaQuizAnswered = choice;
+      if (choice === item.ans) {
+        alphaQuizScore++;
+        addXP(5);
+      }
+      renderApp();
+    }
+
+    function nextAlphaQuiz() {
+      alphaQuizIdx++;
+      alphaQuizAnswered = false;
+      renderApp();
+    }
+
+    // ---------------- 3. CORSO STRUTTURATO (6 LEZIONI) ----------------
+    function renderLessonsList() {
+      return `
+        <div class="space-y-6 fade-in">
+          <div>
+            <h2 class="text-2xl font-extrabold text-ink">Corso Strutturato</h2>
+            <p class="text-sm text-stone-600 mt-1">6 unità progressive con grammatica chiara, note per italiani e test di verifica finale.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            ${LESSONS_DATA.map(l => {
+              const done = state.completedLessons.includes(l.id);
+              return `
+                <div class="bg-white rounded-2xl border ${done ? 'border-emerald-300' : 'border-borderc'} p-6 shadow-xs flex flex-col justify-between hover:shadow-md transition">
+                  <div>
+                    <div class="flex items-center justify-between mb-3">
+                      <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full ${done ? 'bg-emerald-50 text-emerald-700' : 'bg-crimson-light text-crimson'}">
+                        Unità ${l.id} ${done ? '• Completata ✓' : ''}
+                      </span>
+                      <span class="text-xs font-semibold text-stone-400">⏱ ${l.duration} • +${l.xp} XP</span>
+                    </div>
+                    <h3 class="text-lg font-extrabold text-ink">${l.title}</h3>
+                    <p class="text-sm text-stone-600 mt-1.5">${l.subtitle}</p>
+                  </div>
+                  <button onclick="openLesson(${l.id})" class="mt-5 w-full py-2.5 px-4 rounded-xl text-sm font-bold transition ${done ? 'bg-stone-100 hover:bg-stone-200 text-ink' : 'bg-crimson hover:bg-crimson-dark text-white'}">
+                    ${done ? 'Ripassa Unità' : 'Inizia Lezione'}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openLesson(id) {
+      activeTab = 'lessons';
+      activeLessonId = id;
+      lessonQuizAnswers = {};
+      lessonQuizSubmitted = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderApp();
+    }
+
+    function renderLessonDetail(id) {
+      const l = LESSONS_DATA.find(x => x.id === id);
+      if (!l) return renderLessonsList();
+      const done = state.completedLessons.includes(l.id);
+
+      return `
+        <div class="space-y-6 fade-in max-w-4xl">
+          <button onclick="activeLessonId=null; renderApp();" class="inline-flex items-center gap-1.5 text-sm font-semibold text-stone-500 hover:text-crimson transition">
+            ← Torna alle Unità
+          </button>
+
+          <div class="bg-white rounded-2xl border border-borderc p-6 sm:p-8 shadow-xs">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-crimson-light text-crimson">Unità ${l.id}</span>
+              ${done ? '<span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700">✓ Completata</span>' : ''}
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-ink">${l.title}</h2>
+            <p class="text-stone-600 mt-1.5">${l.subtitle}</p>
+
+            <!-- Sezioni Teoria -->
+            <div class="mt-8 space-y-8">
+              ${l.theory.map(sec => `
+                <div>
+                  <h3 class="text-lg font-extrabold text-ink mb-2">${sec.heading}</h3>
+                  <p class="text-sm text-stone-700 leading-relaxed mb-4">${sec.text}</p>
+                  ${sec.table ? `
+                    <div class="overflow-x-auto rounded-xl border border-borderc">
+                      <table class="w-full text-left text-sm">
+                        <thead class="bg-stone-50 text-stone-600 text-xs uppercase font-bold border-b border-borderc">
+                          <tr>${sec.table.headers.map(h => `<th class="px-4 py-3">${h}</th>`).join('')}</tr>
+                        </thead>
+                        <tbody class="divide-y divide-borderc bg-white">
+                          ${sec.table.rows.map(r => `
+                            <tr class="hover:bg-stone-50/60">
+                              ${r.map((cell, ci) => `<td class="px-4 py-3 ${ci === 0 ? 'font-bold text-ink' : 'text-stone-700'}">${cell}</td>`).join('')}
+                            </tr>
+                          `).join('')}
+                        </tbody>
+                      </table>
+                    </div>
+                  ` : ''}
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Nota per italiani -->
+            <div class="mt-8 p-5 rounded-2xl bg-amber-50/80 border border-amber-200 text-sm text-amber-950 leading-relaxed flex gap-3">
+              <span class="text-xl shrink-0">💡</span>
+              <div>${l.italianNote}</div>
+            </div>
+          </div>
+
+          <!-- Mini-Test di Verifica -->
+          <div class="bg-white rounded-2xl border border-borderc p-6 sm:p-8 shadow-xs">
+            <h3 class="text-xl font-extrabold text-ink mb-1">Verifica dell'Unità ${l.id}</h3>
+            <p class="text-sm text-stone-500 mb-6">Rispondi alle domande per completare l'unità e guadagnare +${l.xp} XP.</p>
+
+            <div class="space-y-6">
+              ${l.quiz.map((q, qi) => `
+                <div class="p-4 rounded-xl bg-stone-50/70 border border-borderc">
+                  <p class="font-bold text-sm text-ink mb-3">${qi + 1}. ${q.q}</p>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    ${q.opts.map((opt, oi) => {
+                      const sel = lessonQuizAnswers[qi] === oi;
+                      let cls = sel ? 'bg-crimson-light border-crimson text-crimson' : 'bg-white border-borderc text-stone-700 hover:border-stone-400';
+                      if (lessonQuizSubmitted) {
+                        if (oi === q.ans) cls = 'bg-emerald-50 border-emerald-500 text-emerald-800';
+                        else if (sel && oi !== q.ans) cls = 'bg-red-50 border-crimson text-crimson';
+                        else cls = 'bg-white border-borderc opacity-55';
+                      }
+                      return `
+                        <button ${lessonQuizSubmitted ? 'disabled' : ''} onclick="selectLessonAnswer(${qi}, ${oi})" class="p-3 rounded-xl border text-left text-sm font-semibold transition ${cls}">
+                          ${opt}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                  ${lessonQuizSubmitted ? `<p class="text-xs text-stone-600 mt-3 pt-2 border-t border-borderc"><strong>Spiegazione:</strong> ${q.exp}</p>` : ''}
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
+              ${!lessonQuizSubmitted ? `
+                <button onclick="submitLessonQuiz(${l.id})" class="px-6 py-3 rounded-xl bg-crimson hover:bg-crimson-dark text-white font-bold text-sm transition">
+                  Verifica risposte
+                </button>
+              ` : `
+                <div class="flex flex-wrap items-center gap-3">
+                  <button onclick="lessonQuizAnswers={}; lessonQuizSubmitted=false; renderApp();" class="px-5 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-ink font-bold text-sm transition">
+                    Riprova test
+                  </button>
+                  <button onclick="activeLessonId=null; renderApp();" class="px-5 py-2.5 rounded-xl bg-crimson hover:bg-crimson-dark text-white font-bold text-sm transition">
+                    Torna alle Unità →
+                  </button>
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectLessonAnswer(qi, oi) {
+      lessonQuizAnswers[qi] = oi;
+      renderApp();
+    }
+
+    function submitLessonQuiz(lessonId) {
+      const l = LESSONS_DATA.find(x => x.id === lessonId);
+      if (Object.keys(lessonQuizAnswers).length < l.quiz.length) {
+        showToast('Rispondi a tutte le domande prima di verificare!', 'info');
+        return;
+      }
+      lessonQuizSubmitted = true;
+      let correct = 0;
+      l.quiz.forEach((q, qi) => {
+        if (lessonQuizAnswers[qi] === q.ans) correct++;
+      });
+
+      if (correct >= Math.ceil(l.quiz.length * 0.75)) {
+        if (!state.completedLessons.includes(lessonId)) {
+          state.completedLessons.push(lessonId);
+          addXP(l.xp, `Unità ${lessonId} completata!`);
+        } else {
+          showToast(`Ottimo ripasso! ${correct}/${l.quiz.length} corrette.`, 'success');
+        }
+      } else {
+        showToast(`Hai ottenuto ${correct}/${l.quiz.length}. Ripassa la teoria e riprova!`, 'error');
+      }
+      saveState();
+      renderApp();
+    }
+
+    // ---------------- 4. FLASHCARD VOCABOLARIO ----------------
+    function getFilteredVocab() {
+      return VOCAB_DATA.filter(w => {
+        const matchCat = flashCategory === 'Tutte' || w.cat === flashCategory;
+        const matchRev = !flashOnlyReview || state.wordStatus[w.id] === 'review';
+        return matchCat && matchRev;
+      });
+    }
+
+    function renderVocab() {
+      const categories = ['Tutte', ...new Set(VOCAB_DATA.map(w => w.cat))];
+      const list = getFilteredVocab();
+      if (flashIdx >= list.length) flashIdx = 0;
+      const card = list[flashIdx];
+
+      const masteredCount = Object.values(state.wordStatus).filter(s => s === 'mastered').length;
+      const reviewCount = Object.values(state.wordStatus).filter(s => s === 'review').length;
+
+      return `
+        <div class="space-y-6 fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-extrabold text-ink">Vocabolario & Flashcard</h2>
+              <p class="text-sm text-stone-600 mt-1">${VOCAB_DATA.length} parole essenziali • <span class="text-emerald-600 font-semibold">${masteredCount} padroneggiate</span> • <span class="text-crimson font-semibold">${reviewCount} da rivedere</span></p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="toggleFlashDirection()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-borderc hover:bg-stone-50 text-ink transition">
+                Direzione: ${flashDirection === 'sq-it' ? '🇦🇱 SQ → 🇮🇹 IT' : '🇮🇹 IT → 🇦🇱 SQ'}
+              </button>
+              <button onclick="toggleFlashReviewFilter()" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${flashOnlyReview ? 'bg-crimson text-white border-crimson' : 'bg-white text-stone-700 border-borderc hover:bg-stone-50'}">
+                ${flashOnlyReview ? '✓ Solo da rivedere' : 'Filtra: Da rivedere'}
+              </button>
+            </div>
+          </div>
+
+          <!-- Categorie -->
+          <div class="flex gap-2 overflow-x-auto pb-1">
+            ${categories.map(cat => `
+              <button onclick="setFlashCategory('${cat}')" class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition ${flashCategory === cat ? 'bg-ink text-white border-ink' : 'bg-white text-stone-600 border-borderc hover:bg-stone-50'}">
+                ${cat}
+              </button>
+            `).join('')}
+          </div>
+
+          ${list.length === 0 ? `
+            <div class="bg-white rounded-2xl border border-borderc p-10 text-center">
+              <p class="text-base font-bold text-ink">Nessuna parola in questo filtro!</p>
+              <p class="text-sm text-stone-500 mt-1">Prova a disattivare il filtro "Solo da rivedere" o cambia categoria.</p>
+              <button onclick="flashOnlyReview=false; flashCategory='Tutte'; renderApp();" class="mt-4 px-4 py-2 rounded-xl bg-crimson text-white text-sm font-bold">Mostra tutte</button>
+            </div>
+          ` : `
+            <!-- Area Flashcard 3D -->
+            <div class="max-w-xl mx-auto">
+              <div class="flex items-center justify-between text-xs font-bold text-stone-500 mb-2 px-1">
+                <span>Carta ${flashIdx + 1} di ${list.length}</span>
+                <span class="px-2.5 py-0.5 rounded-full ${state.wordStatus[card.id] === 'mastered' ? 'bg-emerald-50 text-emerald-700' : state.wordStatus[card.id] === 'almost' ? 'bg-amber-50 text-amber-700' : state.wordStatus[card.id] === 'review' ? 'bg-red-50 text-crimson' : 'bg-stone-100 text-stone-500'}">
+                  ${state.wordStatus[card.id] === 'mastered' ? 'Padroneggiata' : state.wordStatus[card.id] === 'almost' ? 'Quasi' : state.wordStatus[card.id] === 'review' ? 'Da rivedere' : 'Nuova'}
+                </span>
+              </div>
+
+              <div onclick="flipCard()" class="perspective-1000 cursor-pointer select-none h-72 sm:h-80 w-full">
+                <div class="relative w-full h-full transition-transform duration-500 transform-style-3d ${flashFlipped ? 'rotate-y-180' : ''}">
+                  <!-- FRONTE -->
+                  <div class="absolute inset-0 backface-hidden bg-white rounded-3xl border border-borderc shadow-sm p-6 sm:p-8 flex flex-col items-center justify-between text-center">
+                    <span class="text-xs font-bold uppercase tracking-wider text-stone-400">${card.cat}</span>
+                    <div>
+                      <div class="text-3xl sm:text-4xl font-extrabold text-ink">${flashDirection === 'sq-it' ? card.sq : card.it}</div>
+                      ${flashDirection === 'sq-it' ? `<div class="text-sm font-mono text-crimson mt-2">[${card.pron}]</div>` : ''}
+                    </div>
+                    <div class="flex items-center gap-3">
+                      ${flashDirection === 'sq-it' ? `
+                        <button onclick="event.stopPropagation(); speakAlbanian('${card.sq.replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-xl bg-crimson-light text-crimson hover:bg-crimson hover:text-white text-xs font-bold transition flex items-center gap-1.5">
+                          🔊 Ascolta
+                        </button>
+                      ` : ''}
+                      <span class="text-xs text-stone-400 font-medium">Tocca per girare ↻</span>
+                    </div>
+                  </div>
+
+                  <!-- RETRO -->
+                  <div class="absolute inset-0 backface-hidden rotate-y-180 bg-white rounded-3xl border-2 border-crimson/20 shadow-sm p-6 sm:p-8 flex flex-col items-center justify-between text-center">
+                    <span class="text-xs font-bold uppercase tracking-wider text-crimson">${flashDirection === 'sq-it' ? 'Italiano' : 'Albanese'}</span>
+                    <div>
+                      <div class="text-2xl sm:text-3xl font-extrabold text-ink">${flashDirection === 'sq-it' ? card.it : card.sq}</div>
+                      ${flashDirection === 'it-sq' ? `<div class="text-sm font-mono text-crimson mt-1">[${card.pron}]</div>` : ''}
+                      <div class="mt-4 p-3.5 rounded-xl bg-stone-50 border border-borderc text-left">
+                        <p class="text-sm font-bold text-ink">"${card.exSq}"</p>
+                        <p class="text-xs text-stone-500 mt-1">${card.exIt}</p>
+                      </div>
+                    </div>
+                    <button onclick="event.stopPropagation(); speakAlbanian('${card.exSq.replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-ink text-xs font-bold transition">
+                      🔊 Ascolta frase
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Controlli Autovalutazione -->
+              <div class="mt-5 grid grid-cols-3 gap-2.5">
+                <button onclick="rateWord('${card.id}', 'review')" class="py-3 px-2 rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 text-crimson font-bold text-xs sm:text-sm transition">
+                  😕 Da rivedere
+                </button>
+                <button onclick="rateWord('${card.id}', 'almost')" class="py-3 px-2 rounded-xl border border-amber-200 bg-amber-50/70 hover:bg-amber-100 text-amber-700 font-bold text-xs sm:text-sm transition">
+                  🤔 Quasi
+                </button>
+                <button onclick="rateWord('${card.id}', 'mastered')" class="py-3 px-2 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-emerald-700 font-bold text-xs sm:text-sm transition">
+                  ✅ Padroneggiata
+                </button>
+              </div>
+
+              <!-- Navigazione Avanti / Indietro -->
+              <div class="mt-4 flex items-center justify-between">
+                <button onclick="prevCard(${list.length})" class="px-4 py-2 rounded-xl bg-white border border-borderc hover:bg-stone-50 text-sm font-semibold text-stone-700">← Precedente</button>
+                <button onclick="nextCard(${list.length})" class="px-4 py-2 rounded-xl bg-white border border-borderc hover:bg-stone-50 text-sm font-semibold text-stone-700">Successiva →</button>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function setFlashCategory(cat) { flashCategory = cat; flashIdx = 0; flashFlipped = false; renderApp(); }
+    function toggleFlashDirection() { flashDirection = flashDirection === 'sq-it' ? 'it-sq' : 'sq-it'; flashFlipped = false; renderApp(); }
+    function toggleFlashReviewFilter() { flashOnlyReview = !flashOnlyReview; flashIdx = 0; flashFlipped = false; renderApp(); }
+    function flipCard() { flashFlipped = !flashFlipped; renderApp(); }
+    function prevCard(len) { flashIdx = (flashIdx - 1 + len) % len; flashFlipped = false; renderApp(); }
+    function nextCard(len) { flashIdx = (flashIdx + 1) % len; flashFlipped = false; renderApp(); }
+
+    function rateWord(id, status) {
+      const prev = state.wordStatus[id];
+      state.wordStatus[id] = status;
+      if (status === 'mastered' && prev !== 'mastered') {
+        addXP(5, 'Parola padroneggiata!');
+      } else {
+        saveState();
+      }
+      const list = getFilteredVocab();
+      if (list.length > 0) {
+        flashIdx = (flashIdx + 1) % list.length;
+      }
+      flashFlipped = false;
+      renderApp();
+    }
+
+    // ---------------- 5. PALESTRA DI ESERCIZI (QUIZ & PRATICA) ----------------
+    function renderQuiz() {
+      if (!quizMode) {
+        return `
+          <div class="space-y-6 fade-in">
+            <div>
+              <h2 class="text-2xl font-extrabold text-ink">Palestra di Esercizi</h2>
+              <p class="text-sm text-stone-600 mt-1">Scegli una modalità per allenare vocabolario, ordine delle parole e grammatica albanese.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div class="bg-white rounded-2xl border border-borderc p-6 shadow-xs flex flex-col justify-between hover:border-crimson transition">
+                <div>
+                  <div class="w-12 h-12 rounded-2xl bg-crimson-light text-crimson flex items-center justify-center text-2xl mb-4">🎯</div>
+                  <h3 class="text-lg font-extrabold text-ink">Scelta Multipla</h3>
+                  <p class="text-sm text-stone-600 mt-1.5">Traduzioni rapide SQ → IT e IT → SQ pescate dal vocabolario essenziale.</p>
+                </div>
+                <button onclick="startQuiz('mc')" class="mt-6 w-full py-2.5 rounded-xl bg-crimson hover:bg-crimson-dark text-white font-bold text-sm transition">Inizia Sessione</button>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-borderc p-6 shadow-xs flex flex-col justify-between hover:border-amber-500 transition">
+                <div>
+                  <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl mb-4">🧩</div>
+                  <h3 class="text-lg font-extrabold text-ink">Costruisci la Frase</h3>
+                  <p class="text-sm text-stone-600 mt-1.5">Metti le parole albanesi nell'ordine giusto per tradurre frasi reali.</p>
+                </div>
+                <button onclick="startQuiz('builder')" class="mt-6 w-full py-2.5 rounded-xl bg-ink hover:bg-stone-800 text-white font-bold text-sm transition">Inizia Sessione</button>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-borderc p-6 shadow-xs flex flex-col justify-between hover:border-emerald-500 transition">
+                <div>
+                  <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl mb-4">📐</div>
+                  <h3 class="text-lg font-extrabold text-ink">Sfida Grammatica</h3>
+                  <p class="text-sm text-stone-600 mt-1.5">Articoli suffissati, verbi al presente/futuro/passato e casi grammaticali.</p>
+                </div>
+                <button onclick="startQuiz('grammar')" class="mt-6 w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">Inizia Sessione</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Riepilogo fine sessione
+      if (quizCurrent >= quizItems.length) {
+        return `
+          <div class="max-w-xl mx-auto bg-white rounded-3xl border border-borderc p-8 text-center shadow-xs fade-in">
+            <div class="text-5xl mb-3">🏆</div>
+            <h2 class="text-2xl font-extrabold text-ink">Sessione Completata!</h2>
+            <p class="text-stone-600 text-sm mt-1">Ottimo lavoro di allenamento in albanese.</p>
+            <div class="grid grid-cols-2 gap-4 my-6">
+              <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                <div class="text-xs font-bold text-emerald-700 uppercase">Risposte corrette</div>
+                <div class="text-2xl font-extrabold text-emerald-700 mt-1">${quizSessionCorrect} / ${quizItems.length}</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+                <div class="text-xs font-bold text-amber-700 uppercase">XP Guadagnati</div>
+                <div class="text-2xl font-extrabold text-amber-600 mt-1">+${quizSessionXP} XP</div>
+              </div>
+            </div>
+            <div class="flex justify-center gap-3">
+              <button onclick="quizMode=null; renderApp();" class="px-5 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-ink font-bold text-sm">Altre modalità</button>
+              <button onclick="startQuiz('${quizMode}')" class="px-5 py-2.5 rounded-xl bg-crimson hover:bg-crimson-dark text-white font-bold text-sm">Gioca ancora</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const item = quizItems[quizCurrent];
+      const progressPct = Math.round(((quizCurrent) / quizItems.length) * 100);
+
+      return `
+        <div class="max-w-2xl mx-auto space-y-5 fade-in">
+          <!-- Top bar avanzamento -->
+          <div class="flex items-center justify-between gap-4">
+            <button onclick="quizMode=null; renderApp();" class="text-sm font-bold text-stone-500 hover:text-ink">✕ Esci</button>
+            <div class="flex-1 bg-stone-200 h-2.5 rounded-full overflow-hidden">
+              <div class="bg-crimson h-2.5 rounded-full transition-all duration-300" style="width:${progressPct}%"></div>
+            </div>
+            <span class="text-xs font-extrabold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">🔥 Combo x${quizCombo}</span>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-borderc p-6 sm:p-8 shadow-xs">
+            <div class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-2">Domanda ${quizCurrent + 1} di ${quizItems.length}</div>
+
+            ${quizMode === 'builder' ? renderBuilderQuestion(item) : renderChoiceQuestion(item)}
+
+            ${quizAnswered !== false ? `
+              <div class="mt-6 p-4 rounded-2xl ${quizAnswered.correct ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-red-50 border border-red-200 text-red-900'} flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <div class="font-extrabold text-sm">${quizAnswered.correct ? '✓ Risposta esatta!' : '✗ Non proprio!'}</div>
+                  <p class="text-xs mt-1 leading-relaxed">${item.exp}</p>
+                </div>
+                <button onclick="nextQuizQuestion()" class="px-5 py-2.5 rounded-xl bg-ink hover:bg-stone-800 text-white text-sm font-bold shrink-0">Continua →</button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderChoiceQuestion(item) {
+      return `
+        <h3 class="text-xl font-extrabold text-ink mb-6">${item.prompt}</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${item.opts.map((opt, idx) => {
+            let cls = 'bg-stone-50 border-borderc hover:border-crimson text-ink';
+            if (quizAnswered !== false) {
+              if (idx === item.ans) cls = 'bg-emerald-50 border-emerald-500 text-emerald-800';
+              else if (idx === quizAnswered.choice) cls = 'bg-red-50 border-crimson text-crimson';
+              else cls = 'bg-stone-50 border-borderc opacity-50';
+            }
+            return `
+              <button ${quizAnswered !== false ? 'disabled' : ''} onclick="submitChoiceAnswer(${idx})" class="p-4 rounded-2xl border text-left font-bold text-sm transition ${cls}">
+                ${opt}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderBuilderQuestion(item) {
+      return `
+        <p class="text-xs font-semibold text-stone-500 mb-1">Traduci in albanese cliccando le parole nell'ordine giusto:</p>
+        <h3 class="text-xl font-extrabold text-ink mb-5">"${item.it}"</h3>
+
+        <!-- Area frase composta -->
+        <div class="min-h-[68px] p-3.5 rounded-2xl bg-stone-50 border-2 border-dashed border-stone-300 flex flex-wrap gap-2 mb-5">
+          ${builderSelected.length === 0 ? '<span class="text-xs text-stone-400 self-center">Clicca le parole qui sotto...</span>' : ''}
+          ${builderSelected.map((wordObj, idx) => `
+            <button ${quizAnswered !== false ? 'disabled' : ''} onclick="removeBuilderWord(${idx})" class="px-3.5 py-2 rounded-xl bg-crimson text-white text-sm font-bold shadow-xs hover:bg-crimson-dark transition">
+              ${wordObj.word}
+            </button>
+          `).join('')}
+        </div>
+
+        <!-- Pool parole disponibili -->
+        <div class="flex flex-wrap gap-2 mb-6">
+          ${item.pool.map((word, idx) => {
+            const used = builderSelected.some(s => s.poolIdx === idx);
+            return `
+              <button ${used || quizAnswered !== false ? 'disabled' : ''} onclick="addBuilderWord(${idx}, '${word.replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-xl border text-sm font-bold transition ${used ? 'bg-stone-100 text-stone-300 border-stone-200 cursor-not-allowed' : 'bg-white border-borderc text-ink hover:border-crimson'}">
+                ${word}
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        ${quizAnswered === false ? `
+          <button onclick="checkBuilderAnswer()" class="w-full py-3 rounded-xl bg-crimson hover:bg-crimson-dark text-white font-bold text-sm transition">
+            Controlla Frase
+          </button>
+        ` : ''}
+      `;
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startQuiz(mode) {
+      quizMode = mode;
+      quizCurrent = 0;
+      quizCombo = 0;
+      quizSessionCorrect = 0;
+      quizSessionXP = 0;
+      quizAnswered = false;
+      builderSelected = [];
+
+      if (mode === 'mc') {
+        const sample = shuffle(VOCAB_DATA).slice(0, 8);
+        quizItems = sample.map((w, i) => {
+          const sqToIt = i % 2 === 0;
+          const others = shuffle(VOCAB_DATA.filter(x => x.id !== w.id)).slice(0, 3);
+          const optsRaw = shuffle([w, ...others]);
+          return {
+            prompt: sqToIt ? `Cosa significa "${w.sq}"?` : `Come si dice "${w.it}" in albanese?`,
+            opts: optsRaw.map(x => sqToIt ? x.it : x.sq),
+            ans: optsRaw.indexOf(w),
+            exp: `"${w.sq}" [${w.pron}] significa "${w.it}". Esempio: ${w.exSq}`
+          };
+        });
+      } else if (mode === 'builder') {
+        quizItems = shuffle(SENTENCE_BUILDER_DATA).slice(0, 5).map(item => ({
+          ...item,
+          pool: shuffle([...item.sq, ...item.distractors])
+        }));
+      } else if (mode === 'grammar') {
+        quizItems = shuffle(GRAMMAR_CHALLENGE_DATA).slice(0, 6);
+      }
+      renderApp();
+    }
+
+    function submitChoiceAnswer(choiceIdx) {
+      const item = quizItems[quizCurrent];
+      const isCorrect = choiceIdx === item.ans;
+      quizAnswered = { correct: isCorrect, choice: choiceIdx };
+      recordQuizResult(isCorrect);
+      renderApp();
+    }
+
+    function addBuilderWord(poolIdx, word) {
+      builderSelected.push({ poolIdx, word });
+      renderApp();
+    }
+
+    function removeBuilderWord(idx) {
+      builderSelected.splice(idx, 1);
+      renderApp();
+    }
+
+    function checkBuilderAnswer() {
+      if (builderSelected.length === 0) {
+        showToast('Seleziona almeno una parola!', 'info');
+        return;
+      }
+      const item = quizItems[quizCurrent];
+      const userSentence = builderSelected.map(x => x.word).join(' ');
+      const targetSentence = item.sq.join(' ');
+      const isCorrect = userSentence === targetSentence;
+      quizAnswered = { correct: isCorrect };
+      recordQuizResult(isCorrect);
+      renderApp();
+    }
+
+    function recordQuizResult(isCorrect) {
+      state.quizStats.answered++;
+      if (isCorrect) {
+        state.quizStats.correct++;
+        quizSessionCorrect++;
+        quizCombo++;
+        const earned = 10 + (quizCombo >= 3 ? 5 : 0);
+        quizSessionXP += earned;
+        state.xp += earned;
+      } else {
+        quizCombo = 0;
+      }
+      saveState();
+    }
+
+    function nextQuizQuestion() {
+      quizCurrent++;
+      quizAnswered = false;
+      builderSelected = [];
+      renderApp();
+    }
+
+    // ---------------- 6. DIALOGHI REALI ----------------
+    function renderDialogues() {
+      const dlg = DIALOGUES_DATA.find(d => d.id === activeDialogueId) || DIALOGUES_DATA[0];
+
+      return `
+        <div class="space-y-6 fade-in">
+          <div>
+            <h2 class="text-2xl font-extrabold text-ink">Dialoghi Reali in Albania</h2>
+            <p class="text-sm text-stone-600 mt-1">Allena la comprensione con conversazioni autentiche, audio e note culturali.</p>
+          </div>
+
+          <!-- Selettore Dialoghi -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            ${DIALOGUES_DATA.map(d => `
+              <button onclick="selectDialogue('${d.id}')" class="p-4 rounded-2xl border text-left transition ${d.id === dlg.id ? 'bg-crimson text-white border-crimson shadow-sm' : 'bg-white border-borderc text-ink hover:border-stone-400'}">
+                <div class="text-[11px] font-bold uppercase ${d.id === dlg.id ? 'text-red-100' : 'text-crimson'}">Livello ${d.level}</div>
+                <div class="font-bold text-sm mt-0.5 leading-snug">${d.title}</div>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Area Conversazione -->
+          <div class="bg-white rounded-3xl border border-borderc p-5 sm:p-8 shadow-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-borderc mb-6">
+              <div>
+                <h3 class="text-xl font-extrabold text-ink">${dlg.title}</h3>
+                <p class="text-xs text-stone-500 mt-0.5">📍 ${dlg.setting}</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="dialogueShowPron=!dialogueShowPron; renderApp();" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${dialogueShowPron ? 'bg-stone-800 text-white border-stone-800' : 'bg-stone-50 text-stone-600 border-borderc'}">
+                  ${dialogueShowPron ? '✓ Fonetica' : 'Mostra Fonetica'}
+                </button>
+                <button onclick="dialogueShowAllIt=!dialogueShowAllIt; renderApp();" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${dialogueShowAllIt ? 'bg-crimson text-white border-crimson' : 'bg-stone-50 text-stone-600 border-borderc'}">
+                  ${dialogueShowAllIt ? 'Nascondi Traduzioni' : 'Mostra Tutte le Traduzioni'}
+                </button>
+              </div>
+            </div>
+
+            <!-- Fumetti Chat -->
+            <div class="space-y-4">
+              ${dlg.lines.map((line, idx) => {
+                const key = `${dlg.id}_${idx}`;
+                const showIt = dialogueShowAllIt || dialogueRevealedLines[key];
+                const isRight = line.side === 'right';
+                return `
+                  <div class="flex flex-col ${isRight ? 'items-end' : 'items-start'}">
+                    <span class="text-[11px] font-bold text-stone-400 mb-1 px-1">${line.spk}</span>
+                    <div class="max-w-[90%] sm:max-w-[78%] rounded-2xl p-4 border ${isRight ? 'bg-crimson-light/60 border-red-200/80 rounded-tr-xs' : 'bg-stone-50 border-borderc rounded-tl-xs'}">
+                      <div class="flex items-start justify-between gap-3">
+                        <p class="text-sm sm:text-base font-bold text-ink leading-snug">${line.sq}</p>
+                        <button onclick="speakAlbanian('${line.sq.replace(/'/g, "\\'")}')" class="p-1.5 rounded-lg text-stone-400 hover:text-crimson hover:bg-white transition shrink-0" title="Ascolta battuta">
+                          🔊
+                        </button>
+                      </div>
+                      ${dialogueShowPron ? `<p class="text-xs font-mono text-crimson/90 mt-1.5">[${line.pron}]</p>` : ''}
+                      ${showIt ? `
+                        <p class="text-xs sm:text-sm text-stone-600 mt-2.5 pt-2 border-t border-stone-200/80 italic">${line.it}</p>
+                      ` : ''}
+                      <button onclick="toggleLineTranslation('${key}')" class="mt-2 text-[11px] font-bold text-stone-500 hover:text-crimson transition">
+                        ${showIt ? 'Nascondi traduzione' : 'Mostra traduzione'}
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Note Culturali e Grammaticali -->
+            <div class="mt-8 p-5 rounded-2xl bg-amber-50/70 border border-amber-200">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-800 mb-2.5">Note Culturali & Grammaticali</h4>
+              <ul class="space-y-2 text-sm text-amber-950">
+                ${dlg.notes.map(n => `<li class="flex gap-2"><span>•</span><span>${n}</span></li>`).join('')}
+              </ul>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectDialogue(id) {
+      activeDialogueId = id;
+      dialogueRevealedLines = {};
+      renderApp();
+    }
+
+    function toggleLineTranslation(key) {
+      dialogueRevealedLines[key] = !dialogueRevealedLines[key];
+      renderApp();
+    }
+
+    /* =========================================================================
+       7. AVVIO APPLICAZIONE
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      generateAppleTouchIcon();
+      renderApp();
+    });
+  </script>
+</body>
+</html>
