@@ -1,1 +1,146 @@
+name: Genera Audio Albanese (Anila & Ilir)
 
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-audio:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica il repository
+        uses: actions/checkout@v4
+
+      - name: Installa edge-tts
+        run: pip install --upgrade edge-tts
+
+      - name: Estrai le frasi e gli hash da index.html
+        run: |
+          node - <<'EOF'
+          const fs = require('fs');
+          const vm = require('vm');
+
+          const html = fs.readFileSync('index.html', 'utf8');
+
+          let audioHash = (str) => {
+            let h = 0x811c9dc5;
+            for (const b of Buffer.from(String(str).trim(), 'utf8')) {
+              h ^= b;
+              h = Math.imul(h, 0x01000193);
+            }
+            return (h >>> 0).toString(16).padStart(8, '0');
+          };
+
+          const fnStart = html.indexOf('function audioHash');
+          if (fnStart !== -1) {
+            const braceStart = html.indexOf('{', fnStart);
+            let depth = 0, i = braceStart;
+            for (; i < html.length; i++) {
+              if (html[i] === '{') depth++;
+              else if (html[i] === '}') {
+                depth--;
+                if (depth === 0) break;
+              }
+            }
+            const fnCode = html.slice(fnStart, i + 1);
+            const ctx = { TextEncoder };
+            vm.createContext(ctx);
+            vm.runInContext(fnCode + '; this._fn = audioHash;', ctx);
+            if (typeof ctx._fn === 'function') audioHash = ctx._fn;
+          }
+
+          const m = html.match(/<script[^>]*id=["']audio-manifest["'][^>]*>([\s\S]*?)<\/script>/i);
+          if (!m) {
+            console.error('ERRORE: audio-manifest non trovato. Aggiorna prima index.html.');
+            process.exit(1);
+          }
+
+          const raw = JSON.parse(m[1]);
+          const skipKeys = new Set(['voices', 'version', 'format', 'meta']);
+          const items = new Map();
+
+          function addItem(text, hash) {
+            if (!text || typeof text !== 'string') return;
+            const clean = text.trim();
+            if (!clean) return;
+            items.set(hash || audioHash(clean), clean);
+          }
+
+          function walk(node) {
+            if (Array.isArray(node)) {
+              for (const el of node) {
+                if (typeof el === 'string') addItem(el);
+                else if (el && typeof el === 'object') {
+                  const txt = el.text || el.sq || el.phrase || el.word;
+                  if (txt) addItem(txt, el.hash);
+                  else walk(el);
+                }
+              }
+            } else if (node && typeof node === 'object') {
+              for (const [k, v] of Object.entries(node)) {
+                if (skipKeys.has(k)) continue;
+                if (typeof v === 'string' && /^[0-9a-f]{8}$/i.test(k)) addItem(v, k);
+                else if (typeof v === 'object') walk(v);
+              }
+            }
+          }
+
+          walk(raw);
+          const list = [...items.entries()].map(([hash, text]) => ({ hash, text }));
+          console.log('Frasi uniche trovate:', list.length);
+          fs.writeFileSync('/tmp/audio_jobs.json', JSON.stringify(list, null, 2));
+          EOF
+
+      - name: Genera gli MP3 con AnilaNeural e IlirNeural
+        run: |
+          python3 - <<'EOF'
+          import asyncio, json, os, edge_tts
+
+          VOICES = {
+              "anila": "sq-AL-AnilaNeural",
+              "ilir": "sq-AL-IlirNeural",
+          }
+
+          with open("/tmp/audio_jobs.json", encoding="utf-8") as f:
+              jobs = json.load(f)
+
+          sem = asyncio.Semaphore(3)
+
+          async def gen(voice_key, voice_id, item):
+              out_dir = os.path.join("audio", voice_key)
+              os.makedirs(out_dir, exist_ok=True)
+              out_path = os.path.join(out_dir, f"{item['hash']}.mp3")
+              if os.path.exists(out_path) and os.path.getsize(out_path) > 0:
+                  return
+              async with sem:
+                  for attempt in range(3):
+                      try:
+                          comm = edge_tts.Communicate(item["text"], voice_id)
+                          await comm.save(out_path)
+                          return
+                      except Exception as e:
+                          if attempt == 2:
+                              print(f"Saltato {voice_key}/{item['hash']}: {e}")
+                          else:
+                              await asyncio.sleep(2 * (attempt + 1))
+
+          async def main():
+              tasks = [gen(vk, vid, item) for vk, vid in VOICES.items() for item in jobs]
+              await asyncio.gather(*tasks)
+
+          asyncio.run(main())
+          EOF
+
+      - name: Salva la cartella audio nel repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add audio/
+          if ! git diff --cached --quiet; then
+            git commit -m "Aggiungi audio HD albanesi (Anila e Ilir)"
+            git push
+          else
+            echo "Nessun nuovo file audio da aggiungere."
+          fi
