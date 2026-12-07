@@ -83,6 +83,17 @@
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    /* Feedback visivo pulsante audio in riproduzione */
+    .audio-playing {
+      background-color: #C8102E !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 0 0 4px rgba(200, 16, 46, 0.22);
+      animation: audioPulse 1.1s ease-in-out infinite;
+    }
+    @keyframes audioPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
@@ -107,6 +118,28 @@
 
     <!-- Footer Sidebar con mini-stats e reset -->
     <div class="p-4 border-t border-borderc bg-stone-50/70">
+      <!-- Controlli Voce Neurale & Velocità (Desktop) -->
+      <div class="mb-3 p-2.5 rounded-xl bg-white border border-borderc">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-wide text-stone-500">Voce Albanese</span>
+          <span id="desktop-audio-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-500">Pronto</span>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 mb-2">
+          <button id="desk-voice-anila" onclick="setAudioVoice('anila')" class="py-1.5 px-2 rounded-lg text-xs font-bold border transition">
+            Anila ♀
+          </button>
+          <button id="desk-voice-ilir" onclick="setAudioVoice('ilir')" class="py-1.5 px-2 rounded-lg text-xs font-bold border transition">
+            Ilir ♂
+          </button>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold text-stone-500">Velocità</span>
+          <button id="desk-speed-btn" onclick="toggleAudioSpeed()" class="px-2.5 py-1 rounded-lg text-xs font-extrabold border border-borderc bg-stone-50 hover:bg-stone-100 text-ink transition">
+            1×
+          </button>
+        </div>
+      </div>
+
       <div class="flex items-center justify-between text-xs font-semibold text-stone-600 mb-2">
         <span id="sidebar-level">Principiante A1</span>
         <span class="text-amber-600 flex items-center gap-1">
@@ -129,21 +162,36 @@
   </aside>
 
   <!-- ==================== HEADER MOBILE ==================== -->
-  <header class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-borderc px-4 py-3 flex items-center justify-between">
-    <div class="flex items-center gap-2">
-      <button id="mobile-install-btn" onclick="openInstallGuide()" title="Installa su Home" class="inline-flex items-center gap-1 text-xs font-bold text-ink bg-stone-100 hover:bg-stone-200 px-2.5 py-1 rounded-full border border-borderc transition">
-        <svg class="w-3.5 h-3.5 text-crimson" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-        <span class="hidden xs:inline">Installa</span>
-      </button>
-      <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
-        🔥 <span id="mobile-streak">1</span>
-      </span>
-      <span class="inline-flex items-center gap-1 text-xs font-bold text-crimson bg-crimson-light px-2.5 py-1 rounded-full border border-red-200">
-        <span id="mobile-xp">0</span> XP
-      </span>
-      <button onclick="openResetModal()" title="Resetta progressi" class="p-1.5 text-stone-400 hover:text-crimson rounded-lg">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-      </button>
+  <header class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-borderc px-4 py-2.5 space-y-2">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-crimson flex items-center justify-center text-white font-extrabold text-sm">SQ</div>
+        <span class="font-extrabold text-sm text-ink tracking-tight">Mëso Shqip</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="mobile-install-btn" onclick="openInstallGuide()" title="Installa su Home" class="inline-flex items-center gap-1 text-xs font-bold text-ink bg-stone-100 hover:bg-stone-200 px-2.5 py-1 rounded-full border border-borderc transition">
+          <svg class="w-3.5 h-3.5 text-crimson" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          <span class="hidden xs:inline">Installa</span>
+        </button>
+        <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
+          🔥 <span id="mobile-streak">1</span>
+        </span>
+        <span class="inline-flex items-center gap-1 text-xs font-bold text-crimson bg-crimson-light px-2.5 py-1 rounded-full border border-red-200">
+          <span id="mobile-xp">0</span> XP
+        </span>
+        <button onclick="openResetModal()" title="Resetta progressi" class="p-1.5 text-stone-400 hover:text-crimson rounded-lg">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        </button>
+      </div>
+    </div>
+    <!-- Barra compatta Voce & Velocità Mobile -->
+    <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-borderc/70">
+      <div class="flex items-center gap-1">
+        <button id="mob-voice-anila" onclick="setAudioVoice('anila')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition">Anila ♀</button>
+        <button id="mob-voice-ilir" onclick="setAudioVoice('ilir')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition">Ilir ♂</button>
+        <button id="mob-speed-btn" onclick="toggleAudioSpeed()" class="px-2 py-1 rounded-lg text-[11px] font-extrabold border border-borderc bg-stone-50 text-ink transition">1×</button>
+      </div>
+      <span id="mobile-audio-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-500 truncate max-w-[140px]">Pronto</span>
     </div>
   </header>
 
@@ -625,11 +673,11 @@
         level: 'A1',
         setting: 'Un bar nel quartiere Blloku di Tirana',
         lines: [
-          { spk: 'Kamerieri', side: 'left', sq: 'Mirëmëngjes! Urdhëroni, çfarë dëshironi të pini?', pron: 'mi-rë-mën-ghès! ur-dhë-rò-ni, cfàr dë-shi-rò-ni të pì-ni?', it: 'Buongiorno! Prego, cosa desidera bere?' },
-          { spk: 'Marco', side: 'right', sq: 'Mirëmëngjes! Një kafe ekspres dhe një gotë ujë, ju lutem.', pron: 'mi-rë-mën-ghès! gnë ka-fè eks-près dhe gnë got ui, iu lù-tem.', it: 'Buongiorno! Un caffè espresso e un bicchiere d\'acqua, per favore.' },
-          { spk: 'Kamerieri', side: 'left', sq: 'Ujin e doni të ftohtë apo normal?', pron: 'ùi-in e dò-ni të ftoht à-po nor-màl?', it: 'L\'acqua la vuole fredda o a temperatura ambiente?' },
-          { spk: 'Marco', side: 'right', sq: 'Normal, faleminderit. Sa kushton?', pron: 'nor-màl, fa-le-min-dè-rit. sa kush-tòn?', it: 'Normale, grazie. Quanto costa?' },
-          { spk: 'Kamerieri', side: 'left', sq: 'Njëqind e pesëdhjetë lekë. Urdhëro, të bëftë mirë!', pron: 'gnë-cìnd e pe-së-dhièt lek. ur-dhë-rò, të bëft mir!', it: 'Centocinquanta lek. Ecco a lei, buon appetito (che le faccia bene)!' }
+          { spk: 'Kamerieri', voice: 'anila', side: 'left', sq: 'Mirëmëngjes! Urdhëroni, çfarë dëshironi të pini?', pron: 'mi-rë-mën-ghès! ur-dhë-rò-ni, cfàr dë-shi-rò-ni të pì-ni?', it: 'Buongiorno! Prego, cosa desidera bere?' },
+          { spk: 'Marco', voice: 'ilir', side: 'right', sq: 'Mirëmëngjes! Një kafe ekspres dhe një gotë ujë, ju lutem.', pron: 'mi-rë-mën-ghès! gnë ka-fè eks-près dhe gnë got ui, iu lù-tem.', it: 'Buongiorno! Un caffè espresso e un bicchiere d\'acqua, per favore.' },
+          { spk: 'Kamerieri', voice: 'anila', side: 'left', sq: 'Ujin e doni të ftohtë apo normal?', pron: 'ùi-in e dò-ni të ftoht à-po nor-màl?', it: 'L\'acqua la vuole fredda o a temperatura ambiente?' },
+          { spk: 'Marco', voice: 'ilir', side: 'right', sq: 'Normal, faleminderit. Sa kushton?', pron: 'nor-màl, fa-le-min-dè-rit. sa kush-tòn?', it: 'Normale, grazie. Quanto costa?' },
+          { spk: 'Kamerieri', voice: 'anila', side: 'left', sq: 'Njëqind e pesëdhjetë lekë. Urdhëro, të bëftë mirë!', pron: 'gnë-cìnd e pe-së-dhièt lek. ur-dhë-rò, të bëft mir!', it: 'Centocinquanta lek. Ecco a lei, buon appetito (che le faccia bene)!' }
         ],
         notes: [
           '<strong>Urdhëro / Urdhëroni</strong>: letteralmente "ordini!", ma in albanese è la formula più gentile per dire "Prego", "Mi dica" o "Ecco a lei".',
@@ -642,11 +690,11 @@
         level: 'A1',
         setting: 'Una serata tra amici sul lungomare di Valona',
         lines: [
-          { spk: 'Elira', side: 'left', sq: 'Përshëndetje! Unë quhem Elira. Si quhesh ti?', pron: 'për-shën-dèt-ie! un ciù-hem e-lì-ra. si ciù-hesh ti?', it: 'Ciao! Mi chiamo Elira. Come ti chiami tu?' },
-          { spk: 'Giulia', side: 'right', sq: 'Përshëndetje Elira! Unë jam Giulia. Gëzohem që të njoh!', pron: 'për-shën-dèt-ie e-lì-ra! un iam giù-lia. gë-zò-hem cië të gnoh!', it: 'Ciao Elira! Io sono Giulia. Piacere di conoscerti!' },
-          { spk: 'Elira', side: 'left', sq: 'Gëzohem edhe unë! Nga je, Giulia? Flet shumë mirë shqip!', pron: 'gë-zò-hem è-dhe un! nga ie, giù-lia? flet scium mir scip!', it: 'Piacere anche mio! Di dove sei, Giulia? Parli molto bene albanese!' },
-          { spk: 'Giulia', side: 'right', sq: 'Faleminderit! Jam nga Italia, por po mësoj shqip sepse më pëlqen shumë.', pron: 'fa-le-min-dè-rit! iam nga i-ta-lìa, por po më-sòi scip sep-sè më pël-cièn scium.', it: 'Grazie! Sono italiana, ma sto imparando l\'albanese perché mi piace molto.' },
-          { spk: 'Elira', side: 'left', sq: 'Bravo! Mirë se erdhe në Shqipëri!', pron: 'brà-vo! mir se èr-dhe në sci-pë-rì!', it: 'Brava! Benvenuta in Albania!' }
+          { spk: 'Elira', voice: 'anila', side: 'left', sq: 'Përshëndetje! Unë quhem Elira. Si quhesh ti?', pron: 'për-shën-dèt-ie! un ciù-hem e-lì-ra. si ciù-hesh ti?', it: 'Ciao! Mi chiamo Elira. Come ti chiami tu?' },
+          { spk: 'Giulia', voice: 'ilir', side: 'right', sq: 'Përshëndetje Elira! Unë jam Giulia. Gëzohem që të njoh!', pron: 'për-shën-dèt-ie e-lì-ra! un iam giù-lia. gë-zò-hem cië të gnoh!', it: 'Ciao Elira! Io sono Giulia. Piacere di conoscerti!' },
+          { spk: 'Elira', voice: 'anila', side: 'left', sq: 'Gëzohem edhe unë! Nga je, Giulia? Flet shumë mirë shqip!', pron: 'gë-zò-hem è-dhe un! nga ie, giù-lia? flet scium mir scip!', it: 'Piacere anche mio! Di dove sei, Giulia? Parli molto bene albanese!' },
+          { spk: 'Giulia', voice: 'ilir', side: 'right', sq: 'Faleminderit! Jam nga Italia, por po mësoj shqip sepse më pëlqen shumë.', pron: 'fa-le-min-dè-rit! iam nga i-ta-lìa, por po më-sòi scip sep-sè më pël-cièn scium.', it: 'Grazie! Sono italiana, ma sto imparando l\'albanese perché mi piace molto.' },
+          { spk: 'Elira', voice: 'anila', side: 'left', sq: 'Bravo! Mirë se erdhe në Shqipëri!', pron: 'brà-vo! mir se èr-dhe në sci-pë-rì!', it: 'Brava! Benvenuta in Albania!' }
         ],
         notes: [
           '<strong>Po mësoj</strong>: la particella <em>po</em> davanti al verbo al presente indica un\'azione in corso ("sto imparando"), proprio come lo "stare + gerundio" italiano.',
@@ -659,11 +707,11 @@
         level: 'A2',
         setting: 'Nel centro storico di Berat',
         lines: [
-          { spk: 'Turisti', side: 'right', sq: 'Më falni, a mund të më ndihmoni? Ku është kalaja e Beratit?', pron: 'më fàl-ni, a mund të më ndi-hmò-ni? ku ësht ka-là-ia e be-rà-tit?', it: 'Mi scusi, può aiutarmi? Dov\'è il castello di Berat?' },
-          { spk: 'Banori', side: 'left', sq: 'Patjetër! Ecni drejt kësaj rruge për rreth pesë minuta.', pron: 'pat-iè-tër! ètz-ni dreit kë-sài rrù-ge për rreth pes mi-nù-ta.', it: 'Certamente! Cammini dritto per questa strada per circa cinque minuti.' },
-          { spk: 'Turisti', side: 'right', sq: 'Dhe pastaj? A duhet të kthehem djathtas apo majtas?', pron: 'dhe pas-tài? a dù-het të kthè-hem diàth-tas à-po mài-tas?', it: 'E poi? Devo girare a destra o a sinistra?' },
-          { spk: 'Banori', side: 'left', sq: 'Kthehuni majtas te ura e vjetër dhe pastaj ngjituni lart. Nuk është larg.', pron: 'kthè-hu-ni mài-tas te ù-ra e viè-tër dhe pas-tài nghì-tu-ni lart. nuk ësht larg.', it: 'Giri a sinistra al ponte vecchio e poi salga su. Non è lontano.' },
-          { spk: 'Turisti', side: 'right', sq: 'Shumë faleminderit! Ditë të mbarë!', pron: 'scium fa-le-min-dè-rit! dit të mbar!', it: 'Grazie mille! Buona giornata!' }
+          { spk: 'Turisti', voice: 'ilir', side: 'right', sq: 'Më falni, a mund të më ndihmoni? Ku është kalaja e Beratit?', pron: 'më fàl-ni, a mund të më ndi-hmò-ni? ku ësht ka-là-ia e be-rà-tit?', it: 'Mi scusi, può aiutarmi? Dov\'è il castello di Berat?' },
+          { spk: 'Banori', voice: 'anila', side: 'left', sq: 'Patjetër! Ecni drejt kësaj rruge për rreth pesë minuta.', pron: 'pat-iè-tër! ètz-ni dreit kë-sài rrù-ge për rreth pes mi-nù-ta.', it: 'Certamente! Cammini dritto per questa strada per circa cinque minuti.' },
+          { spk: 'Turisti', voice: 'ilir', side: 'right', sq: 'Dhe pastaj? A duhet të kthehem djathtas apo majtas?', pron: 'dhe pas-tài? a dù-het të kthè-hem diàth-tas à-po mài-tas?', it: 'E poi? Devo girare a destra o a sinistra?' },
+          { spk: 'Banori', voice: 'anila', side: 'left', sq: 'Kthehuni majtas te ura e vjetër dhe pastaj ngjituni lart. Nuk është larg.', pron: 'kthè-hu-ni mài-tas te ù-ra e viè-tër dhe pas-tài nghì-tu-ni lart. nuk ësht larg.', it: 'Giri a sinistra al ponte vecchio e poi salga su. Non è lontano.' },
+          { spk: 'Turisti', voice: 'ilir', side: 'right', sq: 'Shumë faleminderit! Ditë të mbarë!', pron: 'scium fa-le-min-dè-rit! dit të mbar!', it: 'Grazie mille! Buona giornata!' }
         ],
         notes: [
           '<strong>A...</strong>: all\'inizio di una frase trasforma l\'affermazione in domanda chiusa (es. <em>A mund të...?</em> = Posso/Può...?).',
@@ -676,11 +724,11 @@
         level: 'A2',
         setting: 'Una taverna tipica (Zgara / Restorant Tradicional)',
         lines: [
-          { spk: 'Kamarieri', side: 'left', sq: 'Mirëmbrëma! A keni vendosur çfarë do të porosisni?', pron: 'mi-rëm-brë-ma! a kè-ni ven-dò-sur cfàr do të po-ro-sìs-ni?', it: 'Buonasera! Avete deciso cosa ordinare?' },
-          { spk: 'Klienti', side: 'right', sq: 'Po! Për fillim duam një sallatë fshati dhe tavë kosi.', pron: 'po! për fi-llìm dùam gnë sa-llàt fshà-ti dhe tav kò-si.', it: 'Sì! Per iniziare vogliamo un\'insalata contadina e una tavë kosi.' },
-          { spk: 'Kamarieri', side: 'left', sq: 'Zgjedhje e shkëlqyer! Po për të pirë?', pron: 'zghièdh-ie e shkël-ciüer! po për të pir?', it: 'Scelta eccellente! E da bere?' },
-          { spk: 'Klienti', side: 'right', sq: 'Një shishe ujë me gaz dhe dy gota verë të kuqe shqiptare.', pron: 'gnë shì-she ui me gaz dhe dü gò-ta ver të kù-cie scip-tà-re.', it: 'Una bottiglia d\'acqua frizzante e due calici di vino rosso albanese.' },
-          { spk: 'Kamarieri', side: 'left', sq: 'Shumë mirë, vjen menjëherë! Gëzuar dhe ju bëftë mirë!', pron: 'scium mir, vien me-gnë-hèr! gë-zùar dhe iu bëft mir!', it: 'Benissimo, arriva subito! Cin cin e buon appetito!' }
+          { spk: 'Kamarieri', voice: 'ilir', side: 'left', sq: 'Mirëmbrëma! A keni vendosur çfarë do të porosisni?', pron: 'mi-rëm-brë-ma! a kè-ni ven-dò-sur cfàr do të po-ro-sìs-ni?', it: 'Buonasera! Avete deciso cosa ordinare?' },
+          { spk: 'Klienti', voice: 'anila', side: 'right', sq: 'Po! Për fillim duam një sallatë fshati dhe tavë kosi.', pron: 'po! për fi-llìm dùam gnë sa-llàt fshà-ti dhe tav kò-si.', it: 'Sì! Per iniziare vogliamo un\'insalata contadina e una tavë kosi.' },
+          { spk: 'Kamarieri', voice: 'ilir', side: 'left', sq: 'Zgjedhje e shkëlqyer! Po për të pirë?', pron: 'zghièdh-ie e shkël-ciüer! po për të pir?', it: 'Scelta eccellente! E da bere?' },
+          { spk: 'Klienti', voice: 'anila', side: 'right', sq: 'Një shishe ujë me gaz dhe dy gota verë të kuqe shqiptare.', pron: 'gnë shì-she ui me gaz dhe dü gò-ta ver të kù-cie scip-tà-re.', it: 'Una bottiglia d\'acqua frizzante e due calici di vino rosso albanese.' },
+          { spk: 'Kamarieri', voice: 'ilir', side: 'left', sq: 'Shumë mirë, vjen menjëherë! Gëzuar dhe ju bëftë mirë!', pron: 'scium mir, vien me-gnë-hèr! gë-zùar dhe iu bëft mir!', it: 'Benissimo, arriva subito! Cin cin e buon appetito!' }
         ],
         notes: [
           '<strong>Tavë kosi</strong>: uno dei piatti nazionali albanesi (agnello al forno con yogurt e riso, tipico di Elbasan).',
@@ -702,7 +750,9 @@
       quizStats: { answered: 0, correct: 0 },
       streak: 1,
       lastStudyDate: new Date().toISOString().slice(0, 10),
-      installGuideDismissed: false
+      installGuideDismissed: false,
+      audioVoice: 'anila', // 'anila' | 'ilir'
+      audioSpeed: 1 // 1 | 0.75
     };
 
     let state = loadState();
@@ -801,6 +851,8 @@
     let dialogueShowAllIt = false;
     let dialogueShowPron = true;
     let dialogueRevealedLines = {};
+    let dialoguePlaybackActive = false;
+    let dialoguePlayingLineIdx = -1;
 
     function loadState() {
       try {
@@ -853,13 +905,77 @@
     }
 
     /* =========================================================================
-       3. SINTESI VOCALE (WEB SPEECH API CON FALLBACK ELEGANTE)
+       3. MOTORE AUDIO NEURALE MP3 (ANILA & ILIR) + FALLBACK WEB SPEECH API
        ========================================================================= */
+    const sharedAudio = new Audio();
+    sharedAudio.preload = 'none';
+
+    let audioEngineStatus = 'idle'; // 'idle' | 'hd' | 'browser'
+    let lastAudioVoiceUsed = null;
+    let activeAudioBtn = null;
     let speechFallbackNotified = false;
 
-    function speakAlbanian(text) {
+    // Hash deterministico FNV-1a 32-bit UTF-8 (identico a generate_audio.py)
+    function audioHash(text) {
+      const norm = String(text || '').trim().replace(/\s+/g, ' ');
+      const bytes = new TextEncoder().encode(norm);
+      let h = 0x811c9dc5;
+      for (let i = 0; i < bytes.length; i++) {
+        h ^= bytes[i];
+        h = Math.imul(h, 0x01000193) >>> 0;
+      }
+      return h.toString(16).padStart(8, '0');
+    }
+
+    function setAudioVoice(voice) {
+      if (voice !== 'anila' && voice !== 'ilir') return;
+      state.audioVoice = voice;
+      saveState();
+      updateHeaderAndSidebar();
+      showToast(`Voce impostata su ${voice === 'anila' ? 'Anila ♀' : 'Ilir ♂'}`, 'info');
+    }
+
+    function toggleAudioSpeed() {
+      state.audioSpeed = state.audioSpeed === 1 ? 0.75 : 1;
+      sharedAudio.playbackRate = state.audioSpeed;
+      saveState();
+      updateHeaderAndSidebar();
+      showToast(`Velocità audio: ${state.audioSpeed === 0.75 ? '0.75× (Lenta)' : '1× (Normale)'}`, 'info');
+    }
+
+    function clearActiveAudioBtn() {
+      if (activeAudioBtn) {
+        activeAudioBtn.classList.remove('audio-playing');
+        activeAudioBtn = null;
+      }
+    }
+
+    function stopAllAudio() {
+      dialoguePlaybackActive = false;
+      dialoguePlayingLineIdx = -1;
+      try {
+        sharedAudio.pause();
+        sharedAudio.currentTime = 0;
+        sharedAudio.onended = null;
+        sharedAudio.onerror = null;
+      } catch (e) {}
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      clearActiveAudioBtn();
+    }
+
+    function updateAudioStatusBadge(mode, voiceUsed) {
+      audioEngineStatus = mode;
+      if (voiceUsed) lastAudioVoiceUsed = voiceUsed;
+      updateHeaderAndSidebar();
+    }
+
+    function fallbackSpeakBrowser(text, rate, onDone) {
+      updateAudioStatusBadge('browser');
       if (!('speechSynthesis' in window)) {
-        showToast('Sintesi vocale non supportata da questo browser. Usa la guida fonetica!', 'info');
+        clearActiveAudioBtn();
+        if (onDone) onDone();
         return;
       }
       try {
@@ -873,17 +989,165 @@
           utter.lang = sqVoice.lang;
         } else {
           utter.lang = 'sq-AL';
-          utter.rate = 0.88;
           if (!speechFallbackNotified) {
             speechFallbackNotified = true;
-            showToast('Voce sq-AL non installata sul dispositivo: riproduzione con voce di sistema. Segui la guida fonetica!', 'info');
+            showToast('MP3 non trovati: uso voce del browser come riserva.', 'info');
           }
         }
+        utter.rate = rate;
+        utter.onend = () => {
+          clearActiveAudioBtn();
+          if (onDone) onDone();
+        };
+        utter.onerror = () => {
+          clearActiveAudioBtn();
+          if (onDone) onDone();
+        };
         window.speechSynthesis.speak(utter);
       } catch (e) {
-        showToast('Impossibile riprodurre l\'audio al momento.', 'info');
+        clearActiveAudioBtn();
+        if (onDone) onDone();
       }
     }
+
+    // Riproduce MP3 neurale (Anila/Ilir) con fallback automatico su Web Speech API
+    function speakAlbanian(text, voiceOverride, btnEl, onDone) {
+      const cleanText = String(text || '').trim();
+      if (!cleanText) return;
+
+      // Interrompe eventuali riproduzioni precedenti (senza resettare il flag dialogo se chiamato da playDialogueLine)
+      if (!onDone) {
+        dialoguePlaybackActive = false;
+        dialoguePlayingLineIdx = -1;
+      }
+      try {
+        sharedAudio.pause();
+        sharedAudio.onended = null;
+        sharedAudio.onerror = null;
+        sharedAudio.onplaying = null;
+      } catch (e) {}
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      clearActiveAudioBtn();
+
+      if (btnEl && btnEl.classList) {
+        activeAudioBtn = btnEl;
+        activeAudioBtn.classList.add('audio-playing');
+      }
+
+      const voice = voiceOverride || state.audioVoice || 'anila';
+      const rate = state.audioSpeed || 1;
+      const url = 'audio/' + voice + '/' + audioHash(cleanText) + '.mp3';
+
+      let fellBack = false;
+      const triggerFallback = () => {
+        if (fellBack) return;
+        fellBack = true;
+        sharedAudio.onended = null;
+        sharedAudio.onerror = null;
+        sharedAudio.onplaying = null;
+        fallbackSpeakBrowser(cleanText, rate, onDone);
+      };
+
+      sharedAudio.src = url;
+      sharedAudio.playbackRate = rate;
+
+      sharedAudio.onplaying = () => {
+        sharedAudio.playbackRate = rate;
+        updateAudioStatusBadge('hd', voice);
+      };
+
+      sharedAudio.onended = () => {
+        clearActiveAudioBtn();
+        if (onDone) onDone();
+      };
+
+      sharedAudio.onerror = () => {
+        triggerFallback();
+      };
+
+      try {
+        const playPromise = sharedAudio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            triggerFallback();
+          });
+        }
+      } catch (e) {
+        triggerFallback();
+      }
+    }
+
+    // Riproduzione continua dell'intero dialogo a due voci
+    function playFullDialogue(dialogueId) {
+      const dlg = DIALOGUES_DATA.find(d => d.id === dialogueId);
+      if (!dlg || !dlg.lines.length) return;
+      stopAllAudio();
+      dialoguePlaybackActive = true;
+      playDialogueLineAt(dlg, 0);
+    }
+
+    function playDialogueLineAt(dlg, idx) {
+      if (!dialoguePlaybackActive || idx >= dlg.lines.length) {
+        dialoguePlaybackActive = false;
+        dialoguePlayingLineIdx = -1;
+        renderApp();
+        return;
+      }
+      dialoguePlayingLineIdx = idx;
+      renderApp();
+      const line = dlg.lines[idx];
+      const btnEl = document.getElementById(`dlg-btn-${dlg.id}-${idx}`);
+      speakAlbanian(line.sq, line.voice, btnEl, () => {
+        if (!dialoguePlaybackActive) return;
+        setTimeout(() => {
+          playDialogueLineAt(dlg, idx + 1);
+        }, 380);
+      });
+    }
+
+    function stopFullDialogue() {
+      stopAllAudio();
+      renderApp();
+    }
+
+    // Raccoglie dinamicamente tutte le stringhe pronunciabili (coerenza con manifest JSON)
+    window.getAudioManifest = function () {
+      const set = new Set();
+      const add = (str) => {
+        const norm = String(str || '').trim().replace(/\s+/g, ' ');
+        if (norm) set.add(norm);
+      };
+      ALPHABET_DATA.forEach(item => {
+        item.examples.forEach(ex => add(ex.sq));
+      });
+      VOCAB_DATA.forEach(w => {
+        add(w.sq);
+        add(w.exSq);
+      });
+      LESSONS_DATA.forEach(l => {
+        l.theory.forEach(sec => {
+          if (sec.table && sec.table.rows) {
+            sec.table.rows.forEach(row => {
+              const first = String(row[0] || '').replace(/<[^>]*>/g, '').trim();
+              if (first && !first.startsWith('Maschile') && !first.startsWith('Femminile') && !first.startsWith('Nominativo') && !first.startsWith('Genitivo') && !first.startsWith('Dativo') && !first.startsWith('Accusativo') && !first.startsWith('Ablativo') && !first.startsWith('Passato') && !first.startsWith('Negazione')) {
+                add(first);
+              }
+            });
+          }
+        });
+      });
+      SENTENCE_BUILDER_DATA.forEach(s => add(s.sq.join(' ')));
+      DIALOGUES_DATA.forEach(d => d.lines.forEach(line => add(line.sq)));
+      return {
+        voices: {
+          anila: 'sq-AL-AnilaNeural',
+          ilir: 'sq-AL-IlirNeural'
+        },
+        items: Array.from(set)
+      };
+    };
 
     // Pre-carica voci su alcuni browser
     if ('speechSynthesis' in window) {
@@ -941,6 +1205,7 @@
     ];
 
     function setTab(tabId) {
+      stopAllAudio();
       activeTab = tabId;
       if (tabId !== 'lessons') activeLessonId = null;
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -962,6 +1227,56 @@
       if (sideBar) sideBar.style.width = `${pct}%`;
       if (mobXp) mobXp.textContent = state.xp;
       if (mobStreak) mobStreak.textContent = state.streak;
+
+      // Aggiorna selettori Voce (Anila / Ilir), Velocità e Badge stato Audio
+      const curVoice = state.audioVoice || 'anila';
+      const curSpeed = state.audioSpeed === 0.75 ? '0.75×' : '1×';
+
+      const activeVoiceCls = 'bg-crimson text-white border-crimson shadow-xs';
+      const inactiveVoiceCls = 'bg-stone-50 text-stone-600 border-borderc hover:bg-stone-100';
+
+      const dAnila = document.getElementById('desk-voice-anila');
+      const dIlir = document.getElementById('desk-voice-ilir');
+      const mAnila = document.getElementById('mob-voice-anila');
+      const mIlir = document.getElementById('mob-voice-ilir');
+
+      if (dAnila) dAnila.className = `py-1.5 px-2 rounded-lg text-xs font-bold border transition ${curVoice === 'anila' ? activeVoiceCls : inactiveVoiceCls}`;
+      if (dIlir) dIlir.className = `py-1.5 px-2 rounded-lg text-xs font-bold border transition ${curVoice === 'ilir' ? activeVoiceCls : inactiveVoiceCls}`;
+      if (mAnila) mAnila.className = `px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${curVoice === 'anila' ? activeVoiceCls : inactiveVoiceCls}`;
+      if (mIlir) mIlir.className = `px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${curVoice === 'ilir' ? activeVoiceCls : inactiveVoiceCls}`;
+
+      const dSpeed = document.getElementById('desk-speed-btn');
+      const mSpeed = document.getElementById('mob-speed-btn');
+      const speedActive = state.audioSpeed === 0.75;
+      if (dSpeed) {
+        dSpeed.textContent = curSpeed;
+        dSpeed.className = `px-2.5 py-1 rounded-lg text-xs font-extrabold border transition ${speedActive ? 'bg-amber-50 border-amber-300 text-amber-700' : 'border-borderc bg-stone-50 hover:bg-stone-100 text-ink'}`;
+      }
+      if (mSpeed) {
+        mSpeed.textContent = curSpeed;
+        mSpeed.className = `px-2 py-1 rounded-lg text-[11px] font-extrabold border transition ${speedActive ? 'bg-amber-50 border-amber-300 text-amber-700' : 'border-borderc bg-stone-50 text-ink'}`;
+      }
+
+      const dBadge = document.getElementById('desktop-audio-badge');
+      const mBadge = document.getElementById('mobile-audio-badge');
+      let badgeText = 'Pronto';
+      let badgeCls = 'bg-stone-100 text-stone-500';
+      if (audioEngineStatus === 'hd') {
+        const vName = (lastAudioVoiceUsed || curVoice) === 'ilir' ? 'Ilir' : 'Anila';
+        badgeText = `Audio HD: ${vName}`;
+        badgeCls = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+      } else if (audioEngineStatus === 'browser') {
+        badgeText = 'Voce browser';
+        badgeCls = 'bg-amber-50 text-amber-700 border border-amber-200';
+      }
+      if (dBadge) {
+        dBadge.textContent = badgeText;
+        dBadge.className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeCls}`;
+      }
+      if (mBadge) {
+        mBadge.textContent = badgeText;
+        mBadge.className = `text-[10px] font-bold px-2 py-0.5 rounded-full truncate max-w-[140px] ${badgeCls}`;
+      }
 
       // Nascondi pulsanti "Installa su Home" se già aperta in modalità standalone
       const sideInstallBtn = document.getElementById('sidebar-install-btn');
@@ -1216,7 +1531,7 @@
                     <p class="text-sm font-mono text-crimson mt-1">Pronuncia: [${wotd.pron}]</p>
                     <p class="text-lg font-semibold text-stone-700 mt-2">${wotd.it}</p>
                   </div>
-                  <button onclick="speakAlbanian('${wotd.sq.replace(/'/g, "\\'")}')" class="p-3.5 rounded-xl bg-crimson-light text-crimson hover:bg-crimson hover:text-white transition shrink-0" title="Ascolta pronuncia">
+                  <button onclick="speakAlbanian('${wotd.sq.replace(/'/g, "\\'")}', null, this)" class="p-3.5 rounded-xl bg-crimson-light text-crimson hover:bg-crimson hover:text-white transition shrink-0" title="Ascolta pronuncia">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
                   </button>
                 </div>
@@ -1312,7 +1627,7 @@
                   <h3 class="text-4xl font-extrabold text-ink mt-3">${current.letter}</h3>
                   <p class="text-sm font-mono text-stone-400 mt-0.5">IPA: ${current.ipa}</p>
                 </div>
-                <button onclick="speakAlbanian('${current.examples[0].sq}')" class="p-3.5 rounded-xl bg-crimson-light text-crimson hover:bg-crimson hover:text-white transition" title="Ascolta esempio">
+                <button onclick="speakAlbanian('${current.examples[0].sq.replace(/'/g, "\\'")}', null, this)" class="p-3.5 rounded-xl bg-crimson-light text-crimson hover:bg-crimson hover:text-white transition" title="Ascolta esempio">
                   <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
                 </button>
               </div>
@@ -1331,7 +1646,7 @@
                         <div class="font-bold text-ink">${ex.sq} <span class="text-stone-400 font-normal">—</span> <span class="text-stone-600 font-medium">${ex.it}</span></div>
                         <div class="text-xs font-mono text-crimson mt-0.5">Si legge: [${ex.pron}]</div>
                       </div>
-                      <button onclick="speakAlbanian('${ex.sq}')" class="p-2 rounded-lg text-stone-400 hover:text-crimson hover:bg-crimson-light transition" title="Ascolta">
+                      <button onclick="speakAlbanian('${ex.sq.replace(/'/g, "\\'")}', null, this)" class="p-2 rounded-lg text-stone-400 hover:text-crimson hover:bg-crimson-light transition" title="Ascolta">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
                       </button>
                     </div>
@@ -1669,7 +1984,7 @@
                     </div>
                     <div class="flex items-center gap-3">
                       ${flashDirection === 'sq-it' ? `
-                        <button onclick="event.stopPropagation(); speakAlbanian('${card.sq.replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-xl bg-crimson-light text-crimson hover:bg-crimson hover:text-white text-xs font-bold transition flex items-center gap-1.5">
+                        <button onclick="event.stopPropagation(); speakAlbanian('${card.sq.replace(/'/g, "\\'")}', null, this)" class="px-3.5 py-2 rounded-xl bg-crimson-light text-crimson hover:bg-crimson hover:text-white text-xs font-bold transition flex items-center gap-1.5">
                           🔊 Ascolta
                         </button>
                       ` : ''}
@@ -1688,7 +2003,7 @@
                         <p class="text-xs text-stone-500 mt-1">${card.exIt}</p>
                       </div>
                     </div>
-                    <button onclick="event.stopPropagation(); speakAlbanian('${card.exSq.replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-ink text-xs font-bold transition">
+                    <button onclick="event.stopPropagation(); speakAlbanian('${card.exSq.replace(/'/g, "\\'")}', null, this)" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-ink text-xs font-bold transition">
                       🔊 Ascolta frase
                     </button>
                   </div>
@@ -2001,7 +2316,7 @@
         <div class="space-y-6 fade-in">
           <div>
             <h2 class="text-2xl font-extrabold text-ink">Dialoghi Reali in Albania</h2>
-            <p class="text-sm text-stone-600 mt-1">Allena la comprensione con conversazioni autentiche, audio e note culturali.</p>
+            <p class="text-sm text-stone-600 mt-1">Allena la comprensione con conversazioni autentiche a due voci (Anila ♀ e Ilir ♂) e note culturali.</p>
           </div>
 
           <!-- Selettore Dialoghi -->
@@ -2022,6 +2337,15 @@
                 <p class="text-xs text-stone-500 mt-0.5">📍 ${dlg.setting}</p>
               </div>
               <div class="flex flex-wrap gap-2">
+                ${dialoguePlaybackActive ? `
+                  <button onclick="stopFullDialogue()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-crimson text-white hover:bg-crimson-dark transition flex items-center gap-1.5 shadow-xs">
+                    ⏹ Ferma
+                  </button>
+                ` : `
+                  <button onclick="playFullDialogue('${dlg.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition flex items-center gap-1.5 shadow-xs">
+                    ▶ Ascolta tutto il dialogo
+                  </button>
+                `}
                 <button onclick="dialogueShowPron=!dialogueShowPron; renderApp();" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${dialogueShowPron ? 'bg-stone-800 text-white border-stone-800' : 'bg-stone-50 text-stone-600 border-borderc'}">
                   ${dialogueShowPron ? '✓ Fonetica' : 'Mostra Fonetica'}
                 </button>
@@ -2037,13 +2361,21 @@
                 const key = `${dlg.id}_${idx}`;
                 const showIt = dialogueShowAllIt || dialogueRevealedLines[key];
                 const isRight = line.side === 'right';
+                const isPlayingNow = dialoguePlaybackActive && dialoguePlayingLineIdx === idx;
+                const voiceLabel = line.voice === 'anila' ? 'Anila ♀' : 'Ilir ♂';
+                const voiceBadgeCls = line.voice === 'anila'
+                  ? 'bg-pink-50 text-pink-700 border-pink-200'
+                  : 'bg-sky-50 text-sky-700 border-sky-200';
                 return `
                   <div class="flex flex-col ${isRight ? 'items-end' : 'items-start'}">
-                    <span class="text-[11px] font-bold text-stone-400 mb-1 px-1">${line.spk}</span>
-                    <div class="max-w-[90%] sm:max-w-[78%] rounded-2xl p-4 border ${isRight ? 'bg-crimson-light/60 border-red-200/80 rounded-tr-xs' : 'bg-stone-50 border-borderc rounded-tl-xs'}">
+                    <div class="flex items-center gap-1.5 mb-1 px-1">
+                      <span class="text-[11px] font-bold text-stone-500">${line.spk}</span>
+                      <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${voiceBadgeCls}">${voiceLabel}</span>
+                    </div>
+                    <div class="max-w-[90%] sm:max-w-[78%] rounded-2xl p-4 border transition-all ${isPlayingNow ? 'ring-2 ring-crimson bg-crimson-light/80 border-crimson shadow-sm' : isRight ? 'bg-crimson-light/60 border-red-200/80 rounded-tr-xs' : 'bg-stone-50 border-borderc rounded-tl-xs'}">
                       <div class="flex items-start justify-between gap-3">
                         <p class="text-sm sm:text-base font-bold text-ink leading-snug">${line.sq}</p>
-                        <button onclick="speakAlbanian('${line.sq.replace(/'/g, "\\'")}')" class="p-1.5 rounded-lg text-stone-400 hover:text-crimson hover:bg-white transition shrink-0" title="Ascolta battuta">
+                        <button id="dlg-btn-${dlg.id}-${idx}" onclick="speakAlbanian('${line.sq.replace(/'/g, "\\'")}', '${line.voice}', this)" class="p-1.5 rounded-lg text-stone-500 hover:text-crimson hover:bg-white transition shrink-0 ${isPlayingNow ? 'audio-playing' : ''}" title="Ascolta battuta (${voiceLabel})">
                           🔊
                         </button>
                       </div>
@@ -2073,6 +2405,7 @@
     }
 
     function selectDialogue(id) {
+      stopAllAudio();
       activeDialogueId = id;
       dialogueRevealedLines = {};
       renderApp();
@@ -2090,6 +2423,33 @@
       generateAppleTouchIcon();
       renderApp();
     });
+  </script>
+
+  <!-- ==================== MANIFEST AUDIO PER GENERAZIONE MP3 (GITHUB ACTIONS) ==================== -->
+  <script id="audio-manifest" type="application/json">
+  {
+    "voices": {
+      "anila": "sq-AL-AnilaNeural",
+      "ilir": "sq-AL-IlirNeural"
+    },
+    "items": [
+      "Atdhe", "Ajër", "Bukë", "Buzë", "Cigare", "Copë", "Çfarë", "Çaj", "Çmim", "Ditë", "Det", "Dhe", "Dhëmb", "Dhomë", "Emër", "Erë", "Është", "Nënë", "Mirë", "Fjalë", "Familje", "Gati", "Gisht", "Gjuhë", "Gjithë", "Gjysh", "Hënë", "Hotel", "Iriq", "Im", "Jam", "Jo", "Javë", "Kafe", "Kohë", "Lule", "Libër", "Vëlla", "Mollë", "Akullore", "Mik", "Mal", "Natë", "Numër", "Një", "Njeri", "Orë", "Oborr", "Punë", "Peshk", "Qytet", "Qen", "Quhem", "Re", "Rini", "Rrugë", "Rreth", "Sot", "Sy", "Shqip", "Shtëpi", "Shumë", "Tani", "Tavolinë", "Thikë", "Thuaj", "Ujë", "Unë", "Verë", "Vajzë", "Xixëllonjë", "Nxënës", "Xhep", "Xham", "Xhaketë", "Yll", "Dy", "Zemër", "Zë", "Zhurmë", "Plazh",
+      "Përshëndetje", "Përshëndetje, si jeni sot?", "Mirëmëngjes", "Mirëmëngjes! A do një kafe?", "Mirëdita", "Mirëdita, mirë se erdhët!", "Mirëmbrëma", "Mirëmbrëma, një tavolinë për dy.", "Natën e mirë", "Natën e mirë, gjumë të ëmbël!", "Faleminderit", "Faleminderit shumë për ndihmën!", "Ju lutem", "Një gotë ujë, ju lutem.", "Më falni", "Më falni, ku është qendra?", "Po / Jo", "Po, unë flas pak shqip.", "Mirupafshim", "Mirupafshim, shihemi nesër!", "Mirë se erdhët", "Mirë se erdhët në Shqipëri!", "Tungjatjeta", "Tungjatjeta, miku im!",
+      "Kam një familje të madhe.", "Nënë / Mami", "Nëna ime gatuan shumë mirë.", "Baba / Babi", "Babai im punon në Tiranë.", "Kam një vëlla më të vogël.", "Motër", "Motra ime jeton në Itali.", "Mik / Shoqe", "Ai është miku im më i mirë.", "Djalë", "Djali po lexon një libër.", "Vajza flet italisht shumë mirë.", "Gjysh / Gjyshe", "Gjyshja ime bën byrek të shijshëm.", "Ai është një njeri shumë i mirë.",
+      "Dua një shishe ujë pa gaz.", "Buka është e ngrohtë.", "A pimë një kafe bashkë?", "Një gotë verë të kuqe, ju lutem.", "Birrë", "Birra është shumë e ftohtë.", "Mish", "Mishi i qengjit është tradicional.", "Në bregdet hahet peshk i freskët.", "Djathë", "Sallatë me djathë të bardhë.", "Byrek", "Një byrek me spinaq, ju lutem.", "Mëngjes / Drekë / Darkë", "Çfarë do të hamë për darkë?", "Faturë", "Mund të marr faturën, ju lutem?", "I shijshëm", "Ushqimi ishte shumë i shijshëm!",
+      "Tirana është një qytet i gjallë.", "Kjo rrugë të çon në qendër.", "Shesh", "Sheshi Skënderbej është në qendër.", "Det / Plazh", "Në verë shkojmë në plazh.", "Alpet Shqiptare kanë male të larta.", "Aeroport", "Autobusi shkon në aeroport.", "Biletë", "Sa kushton një biletë për në Berat?", "Djathtas / Majtas", "Kthehuni djathtas te semafori.", "Drejt", "Ecni drejt për pesë minuta.", "Shtëpia ime është afër parkut.",
+      "Unë jam nga Italia.", "Kam", "Kam dy bileta për koncert.", "Flas", "A flisni italisht?", "Kuptoj", "Nuk e kuptoj këtë fjalë.", "Shkoj", "Nesër shkoj në Shkodër.", "Dua", "Të dua shumë!", "Ha / Pi", "Ha bukë dhe pi ujë.", "Punoj", "Punoj nga e hëna në të premte.", "Mësoj", "Mësoj shqip çdo ditë.", "Shoh", "Shoh detin nga dritarja.",
+      "I mirë / I keq", "Sot është kohë e mirë.", "I madh / I vogël", "Një qen i madh dhe një mace e vogël.", "I bukur", "Shqipëria është shumë e bukur!", "I nxehtë / I ftohtë", "Kafeja është e nxehtë.", "I ri / I vjetër", "Kam një libër të ri.", "I lehtë / I vështirë", "Kjo gjuhë nuk është shumë e vështirë.", "I lirë / I shtrenjtë", "Ky restorant është i lirë.", "Afër / Larg", "A është larg hoteli?", "Shpejt / Ngadalë", "Flisni më ngadalë, ju lutem.", "I lumtur", "Jam shumë i lumtur që jam këtu.",
+      "Të bëftë mirë!", "Të bëftë mirë! — Faleminderit!", "Gëzuar!", "Gëzuar për miqësinë tonë!", "Urdhëro!", "Urdhëro kafja juaj.", "S'ka gjë / S'ka problem", "Më fal! — S'ka gjë!", "Nuk e di", "Më vjen keq, nuk e di.", "Më vjen keq", "Më vjen keq që u vonova.", "Si thua?", "Shkojmë në plazh, si thua?", "Paç fat!", "Paç fat në provim!", "Shihemi më vonë", "Mirupafshim, shihemi më vonë!", "Kalofshi mirë!", "Kalofshi mirë në pushime!",
+      "Si quheni? / Si quhesh?", "Unë quhem Marco.", "Gëzohem që ju njoh!", "Si jeni? / Si je?", "Mirë, faleminderit!", "Ju lutem / Të lutem",
+      "Unë do të shkoj në Tiranë.", "Ne do të hamë darkë.", "Nesër do të punoj.", "Ti do të flasësh shqip.",
+      "Dua një kafe, ju lutem", "Nesër do të shkoj në Tiranë", "Unë nuk flas mirë shqip", "Libri i mikut është i ri", "Ku është Sheshi Skënderbej?", "Ne kemi ngrënë bukë dhe djathë",
+      "Mirëmëngjes! Urdhëroni, çfarë dëshironi të pini?", "Mirëmëngjes! Një kafe ekspres dhe një gotë ujë, ju lutem.", "Ujin e doni të ftohtë apo normal?", "Normal, faleminderit. Sa kushton?", "Njëqind e pesëdhjetë lekë. Urdhëro, të bëftë mirë!",
+      "Përshëndetje! Unë quhem Elira. Si quhesh ti?", "Përshëndetje Elira! Unë jam Giulia. Gëzohem që të njoh!", "Gëzohem edhe unë! Nga je, Giulia? Flet shumë mirë shqip!", "Faleminderit! Jam nga Italia, por po mësoj shqip sepse më pëlqen shumë.", "Bravo! Mirë se erdhe në Shqipëri!",
+      "Më falni, a mund të më ndihmoni? Ku është kalaja e Beratit?", "Patjetër! Ecni drejt kësaj rruge për rreth pesë minuta.", "Dhe pastaj? A duhet të kthehem djathtas apo majtas?", "Kthehuni majtas te ura e vjetër dhe pastaj ngjituni lart. Nuk është larg.", "Shumë faleminderit! Ditë të mbarë!",
+      "Mirëmbrëma! A keni vendosur çfarë do të porosisni?", "Po! Për fillim duam një sallatë fshati dhe tavë kosi.", "Zgjedhje e shkëlqyer! Po për të pirë?", "Një shishe ujë me gaz dhe dy gota verë të kuqe shqiptare.", "Shumë mirë, vjen menjëherë! Gëzuar dhe ju bëftë mirë!"
+    ]
+  }
   </script>
 </body>
 </html>
