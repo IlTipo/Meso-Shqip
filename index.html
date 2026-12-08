@@ -193,6 +193,9 @@
 </head>
 <body class="min-h-screen overflow-x-hidden selection:bg-crimson/20 selection:text-crimson">
 
+  <!-- ==================== PRIMA PAGINA: GUIDA AGGIUNGI ALLA HOME ==================== -->
+  <div id="home-guide-overlay" class="hidden fixed inset-0 z-[55] overflow-y-auto" style="background-color: var(--bg-page);"></div>
+
   <!-- ==================== LAYOUT PRINCIPALE ==================== -->
   <div id="app-shell" class="min-h-screen flex flex-col lg:flex-row">
 
@@ -228,15 +231,15 @@
         <div class="flex items-center gap-2">
           <div id="mobile-logo-slot" class="w-8 h-8 shrink-0 rounded-xl overflow-hidden shadow-xs"></div>
           <div class="flex items-center gap-1.5">
-            <span class="inline-flex items-center gap-1 text-xs font-extrabold text-amber-500 bg-amber-500/10 px-2 py-1 rounded-full">
+            <button type="button" onclick="openStatInfo('streak')" aria-label="Cos'è la serie giornaliera" class="inline-flex items-center gap-1 text-xs font-extrabold text-amber-500 bg-amber-500/10 hover:bg-amber-500/20 active:scale-95 px-2 py-1 rounded-full transition cursor-pointer">
               🔥 <span id="mob-streak">1</span>
-            </span>
-            <span class="inline-flex items-center gap-1 text-xs font-extrabold text-sky-500 bg-sky-500/10 px-2 py-1 rounded-full">
+            </button>
+            <button type="button" onclick="openStatInfo('xp')" aria-label="Cosa sono i punti XP" class="inline-flex items-center gap-1 text-xs font-extrabold text-sky-500 bg-sky-500/10 hover:bg-sky-500/20 active:scale-95 px-2 py-1 rounded-full transition cursor-pointer">
               ⚡ <span id="mob-xp">0</span>
-            </span>
-            <span class="inline-flex items-center gap-1 text-xs font-extrabold text-crimson bg-crimson/10 px-2 py-1 rounded-full">
+            </button>
+            <button type="button" onclick="openStatInfo('hearts')" aria-label="Cosa sono i cuori" class="inline-flex items-center gap-1 text-xs font-extrabold text-crimson bg-crimson/10 hover:bg-crimson/20 active:scale-95 px-2 py-1 rounded-full transition cursor-pointer">
               ❤️ <span id="mob-hearts">5</span>
-            </span>
+            </button>
           </div>
         </div>
         <button onclick="openMobileSheet()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full subtle-surface text-xs font-extrabold hover:border-crimson transition">
@@ -270,13 +273,13 @@
     <div id="mobile-sheet-content" class="w-full max-w-lg card-surface rounded-t-3xl border-b-0 p-5 pb-8 space-y-5 fade-in max-h-[88vh] overflow-y-auto"></div>
   </div>
 
-  <!-- ==================== MODALE GUIDA UNITÀ / INSTALLA SU HOME / RESET ==================== -->
-  <div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+  <!-- ==================== MODALE GUIDA UNITÀ / INFO SIMBOLI / INSTALLA / RESET ==================== -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 z-[60] bg-black/65 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
     <div id="modal-content" class="w-full max-w-2xl card-surface rounded-3xl p-6 shadow-2xl fade-in max-h-[88vh] overflow-y-auto"></div>
   </div>
 
   <!-- ==================== TOAST NOTIFICHE ==================== -->
-  <div id="toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+  <div id="toast-container" class="fixed top-4 right-4 z-[70] flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
 
   <script>
     /* =========================================================================
@@ -822,12 +825,15 @@
     let state = loadState();
     let activeTab = 'path'; // 'path' | 'alphabet' | 'vocab' | 'dialogues' | 'practice'
     let installGuideTab = /android/i.test(navigator.userAgent || '') ? 'android' : 'ios';
+    let homeGuideDontAskChecked = false;
     let deferredInstallPrompt = null;
     const isStandaloneApp = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
+      const overlay = document.getElementById('home-guide-overlay');
+      if (overlay && !overlay.classList.contains('hidden')) renderHomeGuide();
     });
 
     function loadState() {
@@ -871,6 +877,127 @@
       applyTheme();
       saveState();
       renderApp();
+    }
+
+    /* =========================================================================
+       3B. PRIMA PAGINA: GUIDA AGGIUNGI ALLA SCHERMATA HOME
+       ========================================================================= */
+    function renderHomeGuide() {
+      const overlay = document.getElementById('home-guide-overlay');
+      if (!overlay) return;
+      const isIos = installGuideTab === 'ios';
+
+      overlay.innerHTML = `
+        <div class="min-h-full flex flex-col items-center justify-center px-5 py-8 top-bar-safe bottom-nav-safe fade-in">
+          <div class="w-full max-w-md card-surface rounded-3xl p-6 space-y-5 shadow-2xl">
+            <div class="flex flex-col items-center text-center">
+              <div class="w-20 h-20 rounded-2xl overflow-hidden shadow-lg mb-3 relative bg-crimson flex items-center justify-center">
+                <img src="apple-touch-icon.png" alt="Mëso Shqip" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+                <div style="display:none;">${getLogoSVG(80)}</div>
+              </div>
+              <span class="text-[11px] font-black uppercase tracking-widest text-crimson">Benvenuto su Mëso Shqip</span>
+              <h1 class="text-2xl font-black tracking-tight mt-1">Aggiungi l'app alla Home</h1>
+              <p class="text-xs sm:text-sm text-[var(--text-muted)] mt-1.5 leading-relaxed">
+                Salvala sul telefono per aprirla a schermo intero come una vera app.
+              </p>
+            </div>
+
+            ${deferredInstallPrompt ? `
+              <button type="button" onclick="triggerNativeInstall(true)" class="w-full py-3 rounded-2xl btn-3d btn-3d-emerald font-extrabold text-sm">
+                📲 Installa subito con un tocco
+              </button>
+            ` : ''}
+
+            <div class="grid grid-cols-2 gap-2 p-1 subtle-surface rounded-2xl">
+              <button type="button" onclick="installGuideTab='ios'; renderHomeGuide();" class="py-2.5 rounded-xl text-xs font-extrabold transition ${isIos ? 'bg-crimson text-white shadow-sm' : 'text-[var(--text-muted)]'}">
+                iPhone (Safari)
+              </button>
+              <button type="button" onclick="installGuideTab='android'; renderHomeGuide();" class="py-2.5 rounded-xl text-xs font-extrabold transition ${!isIos ? 'bg-crimson text-white shadow-sm' : 'text-[var(--text-muted)]'}">
+                Android (Chrome)
+              </button>
+            </div>
+
+            ${isIos ? `
+              <ol class="space-y-2.5 text-xs sm:text-sm text-left">
+                <li class="p-3 rounded-2xl subtle-surface flex items-start gap-3">
+                  <span class="w-6 h-6 rounded-full bg-crimson text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                  <span>Apri questa pagina in <strong>Safari</strong>.</span>
+                </li>
+                <li class="p-3 rounded-2xl subtle-surface flex items-start gap-3">
+                  <span class="w-6 h-6 rounded-full bg-crimson text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                  <span>Tocca l'icona <strong>Condividi</strong> (il quadrato con la freccia verso l'alto in basso).</span>
+                </li>
+                <li class="p-3 rounded-2xl subtle-surface flex items-start gap-3">
+                  <span class="w-6 h-6 rounded-full bg-crimson text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                  <span>Scorri verso il basso e seleziona <strong>Aggiungi alla schermata Home</strong>.</span>
+                </li>
+                <li class="p-3 rounded-2xl subtle-surface flex items-start gap-3">
+                  <span class="w-6 h-6 rounded-full bg-crimson text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
+                  <span>Tocca <strong>Aggiungi</strong> in alto a destra per salvare l'icona.</span>
+                </li>
+              </ol>
+            ` : `
+              <ol class="space-y-2.5 text-xs sm:text-sm text-left">
+                <li class="p-3 rounded-2xl subtle-surface flex items-start gap-3">
+                  <span class="w-6 h-6 rounded-full bg-crimson text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                  <span>Apri questa pagina in <strong>Google Chrome</strong>.</span>
+                </li>
+                <li class="p-3 rounded-2xl subtle-surface flex items-start gap-3">
+                  <span class="w-6 h-6 rounded-full bg-crimson text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                  <span>Tocca il menu con i <strong>tre puntini (⋮)</strong> in alto a destra.</span>
+                </li>
+                <li class="p-3 rounded-2xl subtle-surface flex items-start gap-3">
+                  <span class="w-6 h-6 rounded-full bg-crimson text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                  <span>Scegli <strong>Aggiungi a schermata Home</strong> (oppure <strong>Installa app</strong>).</span>
+                </li>
+                <li class="p-3 rounded-2xl subtle-surface flex items-start gap-3">
+                  <span class="w-6 h-6 rounded-full bg-crimson text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
+                  <span>Conferma toccando <strong>Aggiungi</strong> per creare l'icona.</span>
+                </li>
+              </ol>
+            `}
+
+            <label class="flex items-center gap-3 p-3 rounded-2xl subtle-surface cursor-pointer select-none">
+              <input
+                type="checkbox"
+                id="home-guide-dont-ask"
+                class="w-5 h-5 accent-[#E11D48] rounded cursor-pointer shrink-0"
+                ${homeGuideDontAskChecked ? 'checked' : ''}
+                onchange="homeGuideDontAskChecked = this.checked;"
+              />
+              <span class="text-xs sm:text-sm font-bold leading-snug">
+                Non chiedere più <span class="text-[var(--text-muted)] font-medium">(l'ho già aggiunta alla Home)</span>
+              </span>
+            </label>
+
+            <button type="button" onclick="closeHomeGuide()" class="w-full py-3.5 rounded-2xl btn-3d btn-3d-crimson font-black text-sm uppercase tracking-wider">
+              Entra nell'app →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function showHomeGuideIfNeeded() {
+      const overlay = document.getElementById('home-guide-overlay');
+      if (!overlay) return;
+      if (!isStandaloneApp && !state.installGuideDismissed) {
+        homeGuideDontAskChecked = false;
+        renderHomeGuide();
+        overlay.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+
+    function closeHomeGuide() {
+      const overlay = document.getElementById('home-guide-overlay');
+      const cb = document.getElementById('home-guide-dont-ask');
+      if ((cb && cb.checked) || homeGuideDontAskChecked) {
+        state.installGuideDismissed = true;
+        saveState();
+      }
+      if (overlay) overlay.classList.add('hidden');
+      document.body.style.overflow = '';
     }
 
     /* =========================================================================
@@ -1152,7 +1279,7 @@
     };
 
     /* =========================================================================
-       6. TOAST, MODALI, BOTTOM SHEET MOBILE
+       6. TOAST, MODALI, SPIEGAZIONE SIMBOLI, BOTTOM SHEET MOBILE
        ========================================================================= */
     function showToast(msg, type = 'success') {
       const box = document.getElementById('toast-container');
@@ -1181,6 +1308,92 @@
       document.getElementById('modal-backdrop').classList.add('hidden');
     }
 
+    function openStatInfo(statType = 'xp') {
+      const goalPct = Math.min(100, Math.round((state.dailyXP / state.dailyGoal) * 100));
+      const infoMap = {
+        streak: {
+          icon: '🔥',
+          badgeBg: 'bg-amber-500/15 text-amber-500',
+          title: 'Serie Giornaliera (Fiamma)',
+          currentLabel: `Serie attuale: ${state.streak} ${state.streak === 1 ? 'giorno' : 'giorni'} di fila`,
+          what: 'La fiamma conta quanti giorni consecutivi apri l\'app e fai pratica con l\'albanese.',
+          purpose: 'Serve a darti continuità: studiare anche solo 3–5 minuti ogni giorno aiuta la memoria molto più di una lunga sessione una volta a settimana.',
+          tips: [
+            'Aumenta di <strong>+1</strong> ogni nuovo giorno in cui studi.',
+            'Se salti un giorno intero, il contatore riparte da <strong>1</strong>.'
+          ]
+        },
+        xp: {
+          icon: '⚡',
+          badgeBg: 'bg-sky-500/15 text-sky-500',
+          title: 'Punti Esperienza (Fulmine XP)',
+          currentLabel: `Totale: ${state.xp} XP · Oggi: ${state.dailyXP}/${state.dailyGoal} XP (${goalPct}%)`,
+          what: 'Il fulmine indica i tuoi <strong>XP (Punti Esperienza)</strong>, cioè il punteggio che misura quanto stai imparando.',
+          purpose: 'Serve a tenere traccia dei tuoi progressi e a completare l\'obiettivo giornaliero di <strong>' + state.dailyGoal + ' XP</strong>.',
+          tips: [
+            '<strong>Lezioni & Pratica:</strong> +15 XP base + 5 XP per ogni risposta esatta.',
+            '<strong>Scrigni Bonus:</strong> +25 XP in ogni unità del percorso.',
+            '<strong>Flashcard & Mini-Quiz Alfabeto:</strong> +5 XP per parola padroneggiata o risposta giusta.'
+          ]
+        },
+        hearts: {
+          icon: '❤️',
+          badgeBg: 'bg-crimson/15 text-crimson',
+          title: 'Cuori (Vite nelle lezioni)',
+          currentLabel: `Cuori disponibili: ${state.hearts} su 5`,
+          what: 'I cuori rappresentano i tentativi che hai a disposizione durante le lezioni e gli esercizi.',
+          purpose: 'Servono a stimolare l\'attenzione: ogni volta che sbagli una risposta perdi 1 cuore e l\'errore viene salvato nel <strong>Centro Pratica</strong> per poterlo ripassare.',
+          tips: [
+            'Non ti bloccano mai del tutto: i cuori scendono fino a 1 durante la lezione e si ricaricano da soli a <strong>5</strong> ogni nuovo giorno.',
+            'Se resti a 0 cuori, avviando una nuova lezione si ricaricano automaticamente.'
+          ]
+        }
+      };
+
+      const item = infoMap[statType] || infoMap.xp;
+
+      openModal(`
+        <div class="space-y-5">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl ${item.badgeBg} flex items-center justify-center text-2xl shrink-0">${item.icon}</div>
+              <div>
+                <h3 class="text-lg font-black leading-tight">${item.title}</h3>
+                <span class="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full mt-1 ${item.badgeBg}">${item.currentLabel}</span>
+              </div>
+            </div>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full subtle-surface flex items-center justify-center font-bold shrink-0">✕</button>
+          </div>
+
+          <!-- Switcher rapido per leggere tutti e 3 i simboli -->
+          <div class="grid grid-cols-3 gap-2 p-1 subtle-surface rounded-2xl">
+            <button type="button" onclick="openStatInfo('streak')" class="py-2 rounded-xl text-xs font-extrabold transition ${statType === 'streak' ? 'bg-amber-500 text-white' : 'text-[var(--text-muted)]'}">🔥 Serie</button>
+            <button type="button" onclick="openStatInfo('xp')" class="py-2 rounded-xl text-xs font-extrabold transition ${statType === 'xp' ? 'bg-sky-500 text-white' : 'text-[var(--text-muted)]'}">⚡ XP</button>
+            <button type="button" onclick="openStatInfo('hearts')" class="py-2 rounded-xl text-xs font-extrabold transition ${statType === 'hearts' ? 'bg-crimson text-white' : 'text-[var(--text-muted)]'}">❤️ Cuori</button>
+          </div>
+
+          <div class="space-y-3 text-xs sm:text-sm leading-relaxed">
+            <div class="p-3.5 rounded-2xl subtle-surface">
+              <div class="text-[11px] font-black uppercase tracking-wider text-[var(--text-muted)] mb-1">Cos'è</div>
+              <p>${item.what}</p>
+            </div>
+            <div class="p-3.5 rounded-2xl subtle-surface">
+              <div class="text-[11px] font-black uppercase tracking-wider text-[var(--text-muted)] mb-1">A cosa serve</div>
+              <p>${item.purpose}</p>
+            </div>
+            <div class="p-3.5 rounded-2xl subtle-surface space-y-1.5">
+              <div class="text-[11px] font-black uppercase tracking-wider text-[var(--text-muted)] mb-1">Come funziona</div>
+              ${item.tips.map(t => `<p>• ${t}</p>`).join('')}
+            </div>
+          </div>
+
+          <button type="button" onclick="closeModal()" class="w-full py-3 rounded-2xl btn-3d btn-3d-crimson font-extrabold text-sm">
+            Ho capito
+          </button>
+        </div>
+      `);
+    }
+
     function openResetModal() {
       openModal(`
         <div class="text-center space-y-4">
@@ -1197,7 +1410,8 @@
 
     function confirmReset() {
       const keepTheme = state.theme;
-      state = { ...DEFAULT_STATE, theme: keepTheme, completedNodes: [], wordStatus: {}, mistakes: [], quizStats: { answered: 0, correct: 0 } };
+      const keepDismissed = state.installGuideDismissed;
+      state = { ...DEFAULT_STATE, theme: keepTheme, installGuideDismissed: keepDismissed, completedNodes: [], wordStatus: {}, mistakes: [], quizStats: { answered: 0, correct: 0 } };
       saveState();
       closeModal();
       showToast('Progressi azzerati.', 'info');
@@ -1244,14 +1458,15 @@
       `);
     }
 
-    async function triggerNativeInstall() {
+    async function triggerNativeInstall(fromFirstPage = false) {
       if (!deferredInstallPrompt) return;
       deferredInstallPrompt.prompt();
       const choice = await deferredInstallPrompt.userChoice;
       if (choice.outcome === 'accepted') {
         state.installGuideDismissed = true;
         saveState();
-        closeModal();
+        if (fromFirstPage) closeHomeGuide();
+        else closeModal();
       }
       deferredInstallPrompt = null;
     }
@@ -1380,23 +1595,23 @@
       const wotd = VOCAB_DATA[dayIdx % VOCAB_DATA.length];
 
       panel.innerHTML = `
-        <!-- Stats Rapide -->
+        <!-- Stats Rapide (cliccabili per spiegazione) -->
         <div class="card-surface rounded-3xl p-4 grid grid-cols-3 gap-2 text-center">
-          <div class="p-2 rounded-2xl bg-amber-500/10">
+          <button type="button" onclick="openStatInfo('streak')" title="Cos'è la Serie?" class="p-2 rounded-2xl bg-amber-500/10 hover:bg-amber-500/20 active:scale-95 transition cursor-pointer">
             <div class="text-lg">🔥</div>
             <div class="text-sm font-black text-amber-500">${state.streak}</div>
             <div class="text-[10px] font-bold text-[var(--text-muted)]">Serie</div>
-          </div>
-          <div class="p-2 rounded-2xl bg-sky-500/10">
+          </button>
+          <button type="button" onclick="openStatInfo('xp')" title="Cosa sono gli XP?" class="p-2 rounded-2xl bg-sky-500/10 hover:bg-sky-500/20 active:scale-95 transition cursor-pointer">
             <div class="text-lg">⚡</div>
             <div class="text-sm font-black text-sky-500">${state.xp}</div>
             <div class="text-[10px] font-bold text-[var(--text-muted)]">XP</div>
-          </div>
-          <div class="p-2 rounded-2xl bg-crimson/10">
+          </button>
+          <button type="button" onclick="openStatInfo('hearts')" title="Cosa sono i Cuori?" class="p-2 rounded-2xl bg-crimson/10 hover:bg-crimson/20 active:scale-95 transition cursor-pointer">
             <div class="text-lg">❤️</div>
             <div class="text-sm font-black text-crimson">${state.hearts}/5</div>
             <div class="text-[10px] font-bold text-[var(--text-muted)]">Cuori</div>
-          </div>
+          </button>
         </div>
 
         <!-- Obiettivo Giornaliero -->
@@ -1872,7 +2087,7 @@
             <div class="flex-1 h-3.5 rounded-full subtle-surface overflow-hidden">
               <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width:${pct}%"></div>
             </div>
-            <div class="flex items-center gap-1 font-black text-crimson text-sm">❤️ ${state.hearts}</div>
+            <button type="button" onclick="openStatInfo('hearts')" aria-label="Cosa sono i cuori" class="flex items-center gap-1 font-black text-crimson text-sm px-2 py-1 rounded-full bg-crimson/10 hover:bg-crimson/20 transition cursor-pointer">❤️ ${state.hearts}</button>
           </div>
           <!-- Controlli rapidi Voce e Velocità dentro la lezione -->
           <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -2524,6 +2739,7 @@
       if (deskLogo) deskLogo.innerHTML = getLogoSVG(44);
       if (mobLogo) mobLogo.innerHTML = getLogoSVG(32);
       renderApp();
+      showHomeGuideIfNeeded();
     });
   </script>
 
