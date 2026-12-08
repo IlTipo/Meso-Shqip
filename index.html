@@ -1179,7 +1179,7 @@
     let audioCtx = null;
     let currentSourceNode = null;
     const decodedAudioCache = new Map();
-    const failedMp3Cache = new Set();
+    const missingMp3Cache = new Set();
     let manifestLookupMap = null;
     let iosAudioUnlocked = false;
     let iosSpeechUnlocked = false;
@@ -1395,21 +1395,48 @@
       } catch (e) {}
     }
 
-    // Adatta la grafia albanese per una pronuncia naturale quando si usa una voce italiana di riserva su iOS
+    // Adatta la grafia albanese per la pronuncia di emergenza quando manca l'MP3 o la voce sq-AL sul telefono
     function albanianToItalianPhonetic(sqText) {
-      return String(sqText || '')
-        .replace(/Ë/g, 'E').replace(/ë/g, 'e')
-        .replace(/Ç/g, 'Ci').replace(/ç/g, 'c')
-        .replace(/Sh/g, 'Sc').replace(/sh/g, 'sc')
-        .replace(/Xh/g, 'Gi').replace(/xh/g, 'g')
-        .replace(/Gj/g, 'Gh').replace(/gj/g, 'gh')
-        .replace(/Nj/g, 'Gn').replace(/nj/g, 'gn')
-        .replace(/Th/g, 'T').replace(/th/g, 't')
-        .replace(/Dh/g, 'D').replace(/dh/g, 'd')
-        .replace(/Ll/g, 'L').replace(/ll/g, 'l')
-        .replace(/Y/g, 'U').replace(/y/g, 'u')
-        .replace(/Q/g, 'Ch').replace(/q/g, 'ch')
-        .replace(/X/g, 'Dz').replace(/x/g, 'dz');
+      let s = String(sqText || '').trim().replace(/\b([A-Za-zÇçËë]{3,})ë\b/g, '$1');
+      const rules = [
+        [/sh(?=[ie])/gi, '@@SC@@'],
+        [/sh/gi, '@@SCI@@'],
+        [/xh(?=[ie])/gi, '@@G@@'],
+        [/xh/gi, '@@GI@@'],
+        [/gj/gi, '@@GHI@@'],
+        [/nj/gi, '@@GN@@'],
+        [/dh/gi, '@@D@@'],
+        [/th/gi, '@@T@@'],
+        [/ll/gi, '@@L@@'],
+        [/zh/gi, '@@GI@@'],
+        [/ç(?=[ie])/gi, '@@C@@'],
+        [/ç/gi, '@@CI@@'],
+        [/c/gi, '@@TS@@'],
+        [/q(?=[ie])/gi, '@@C@@'],
+        [/q/gi, '@@CI@@'],
+        [/x/gi, '@@DZ@@'],
+        [/j/gi, '@@I@@'],
+        [/y/gi, '@@U@@'],
+        [/ë/gi, '@@E@@']
+      ];
+      rules.forEach(([re, rep]) => { s = s.replace(re, rep); });
+      return s
+        .replace(/@@SCI@@/g, 'sci')
+        .replace(/@@SC@@/g, 'sc')
+        .replace(/@@GI@@/g, 'gi')
+        .replace(/@@G@@/g, 'g')
+        .replace(/@@GHI@@/g, 'ghi')
+        .replace(/@@GN@@/g, 'gn')
+        .replace(/@@CI@@/g, 'ci')
+        .replace(/@@C@@/g, 'c')
+        .replace(/@@TS@@/g, 'ts')
+        .replace(/@@DZ@@/g, 'dz')
+        .replace(/@@D@@/g, 'd')
+        .replace(/@@T@@/g, 't')
+        .replace(/@@L@@/g, 'l')
+        .replace(/@@I@@/g, 'i')
+        .replace(/@@U@@/g, 'u')
+        .replace(/@@E@@/g, 'e');
     }
 
     function fallbackSpeakBrowser(text, rate, onEnd, token) {
@@ -1475,10 +1502,10 @@
       }
     }
 
-    // Riproduzione HD via Web Audio API con cache istantanea e controllo integrità MP3
+    // Riproduzione HD via Web Audio API con cache istantanea (esclude solo 404 reali, non cali di rete)
     async function playViaWebAudio(url, rate, onEnd, token) {
-      if (failedMp3Cache.has(url)) {
-        throw new Error('Cached MP3 failure');
+      if (missingMp3Cache.has(url)) {
+        throw new Error('Missing MP3 (404)');
       }
       const ctx = getAudioCtx();
       if (!ctx) throw new Error('No AudioContext');
@@ -1488,19 +1515,22 @@
       let buf = decodedAudioCache.get(url);
       if (!buf) {
         const res = await fetch(url);
+        if (res.status === 404 || res.status === 410) {
+          missingMp3Cache.add(url);
+          throw new Error('HTTP ' + res.status);
+        }
         if (!res.ok) {
-          failedMp3Cache.add(url);
           throw new Error('HTTP ' + res.status);
         }
         const arr = await res.arrayBuffer();
         if (!arr || arr.byteLength < 256) {
-          failedMp3Cache.add(url);
+          missingMp3Cache.add(url);
           throw new Error('Empty MP3');
         }
         try {
           buf = await ctx.decodeAudioData(arr);
         } catch (decodeErr) {
-          failedMp3Cache.add(url);
+          missingMp3Cache.add(url);
           throw decodeErr;
         }
         decodedAudioCache.set(url, buf);
@@ -1534,8 +1564,8 @@
     // Fallback secondario HTMLAudioElement se Web Audio API non è disponibile
     function playViaHtmlAudio(url, rate, onEnd, token) {
       return new Promise((resolve, reject) => {
-        if (failedMp3Cache.has(url)) {
-          reject(new Error('Cached MP3 failure'));
+        if (missingMp3Cache.has(url)) {
+          reject(new Error('Missing MP3 (404)'));
           return;
         }
         try {
@@ -1560,7 +1590,6 @@
           };
           sharedAudioEl.onerror = () => {
             currentLoadedMp3Url = '';
-            failedMp3Cache.add(url);
             reject(new Error('HTMLAudio error'));
           };
 
@@ -1627,38 +1656,36 @@
         audioBtnSafetyTimer = setTimeout(clearActiveAudioBtn, 7000);
       }
 
-      // 1. Cerca nel manifest (corrispondenza esatta o normalizzata senza punteggiatura)
-      const hash = resolveManifestHash(clean);
+      // Costruisce la lista ordinata di candidati MP3 (manifest hash + hash diretto su entrambe le voci HD)
+      const manifestHash = resolveManifestHash(clean);
+      const exactHash = audioHash(clean);
+      const candidateHashes = [];
+      if (manifestHash) candidateHashes.push(manifestHash);
+      if (exactHash && !candidateHashes.includes(exactHash)) candidateHashes.push(exactHash);
 
-      // Se la parola non è nel manifest (es. singola parola nel costruttore di frasi), usa subito la voce di sintesi sbloccata
-      if (!hash) {
-        fallbackSpeakBrowser(clean, rate, onEnd, myToken);
-        return;
-      }
+      const candidateUrls = [];
+      candidateHashes.forEach(h => candidateUrls.push(`audio/${voice}/${h}.mp3`));
+      candidateHashes.forEach(h => candidateUrls.push(`audio/${altVoice}/${h}.mp3`));
 
-      const primaryUrl = `audio/${voice}/${hash}.mp3`;
-      const backupUrl = `audio/${altVoice}/${hash}.mp3`;
-
-      // 2. Prova prima l'MP3 HD della voce scelta (Web Audio API -> HTMLAudio), poi l'altra voce, infine voce browser
-      try {
-        await playViaWebAudio(primaryUrl, rate, onEnd, myToken);
-        return;
-      } catch (e1) {
+      for (let i = 0; i < candidateUrls.length; i++) {
+        const url = candidateUrls[i];
         if (myToken !== playSequenceToken) return;
         try {
-          await playViaHtmlAudio(primaryUrl, rate, onEnd, myToken);
+          await playViaWebAudio(url, rate, onEnd, myToken);
           return;
-        } catch (e2) {
+        } catch (e1) {
           if (myToken !== playSequenceToken) return;
-          try {
-            await playViaWebAudio(backupUrl, rate, onEnd, myToken);
-            return;
-          } catch (e3) {
-            if (myToken !== playSequenceToken) return;
-            fallbackSpeakBrowser(clean, rate, onEnd, myToken);
+          if (!missingMp3Cache.has(url)) {
+            try {
+              await playViaHtmlAudio(url, rate, onEnd, myToken);
+              return;
+            } catch (e2) {}
           }
         }
       }
+
+      if (myToken !== playSequenceToken) return;
+      fallbackSpeakBrowser(clean, rate, onEnd, myToken);
     }
 
     /* =========================================================================
@@ -3244,7 +3271,7 @@
 
   <!-- AUDIO MANIFEST JSON (COMPATIBILE CON GITHUB ACTION ANILA & ILIR) -->
   <script id="audio-manifest" type="application/json">{
-  "version": 2,
+  "version": 3,
   "voices": [
     "anila",
     "ilir"
@@ -4009,6 +4036,542 @@
     {
       "hash": "98a14fa2",
       "text": "Është"
+    },
+    {
+      "hash": "fa000001",
+      "text": "Durrës"
+    },
+    {
+      "hash": "fa000002",
+      "text": "Italia"
+    },
+    {
+      "hash": "fa000003",
+      "text": "Jon"
+    },
+    {
+      "hash": "fa000004",
+      "text": "Ksamil-it"
+    },
+    {
+      "hash": "fa000005",
+      "text": "Rinasit"
+    },
+    {
+      "hash": "fa000006",
+      "text": "Shqipëria"
+    },
+    {
+      "hash": "fa000007",
+      "text": "Tirana"
+    },
+    {
+      "hash": "fa000008",
+      "text": "Tiranë"
+    },
+    {
+      "hash": "fa000009",
+      "text": "Tiranës"
+    },
+    {
+      "hash": "fa000010",
+      "text": "a"
+    },
+    {
+      "hash": "fa000011",
+      "text": "aeroporti"
+    },
+    {
+      "hash": "fa000012",
+      "text": "afër"
+    },
+    {
+      "hash": "fa000013",
+      "text": "ai"
+    },
+    {
+      "hash": "fa000014",
+      "text": "autobusit"
+    },
+    {
+      "hash": "fa000015",
+      "text": "babai"
+    },
+    {
+      "hash": "fa000016",
+      "text": "bardhë"
+    },
+    {
+      "hash": "fa000017",
+      "text": "bashkë"
+    },
+    {
+      "hash": "fa000018",
+      "text": "birra"
+    },
+    {
+      "hash": "fa000019",
+      "text": "bregdet"
+    },
+    {
+      "hash": "fa000020",
+      "text": "buka"
+    },
+    {
+      "hash": "fa000021",
+      "text": "bukur"
+    },
+    {
+      "hash": "fa000022",
+      "text": "bën"
+    },
+    {
+      "hash": "fa000023",
+      "text": "deti"
+    },
+    {
+      "hash": "fa000024",
+      "text": "dhe"
+    },
+    {
+      "hash": "fa000025",
+      "text": "diell"
+    },
+    {
+      "hash": "fa000026",
+      "text": "drekë"
+    },
+    {
+      "hash": "fa000027",
+      "text": "dua"
+    },
+    {
+      "hash": "fa000028",
+      "text": "e"
+    },
+    {
+      "hash": "fa000029",
+      "text": "ecni"
+    },
+    {
+      "hash": "fa000030",
+      "text": "ekspres"
+    },
+    {
+      "hash": "fa000031",
+      "text": "erdhët"
+    },
+    {
+      "hash": "fa000032",
+      "text": "euro"
+    },
+    {
+      "hash": "fa000033",
+      "text": "falni"
+    },
+    {
+      "hash": "fa000034",
+      "text": "familja"
+    },
+    {
+      "hash": "fa000035",
+      "text": "faturën"
+    },
+    {
+      "hash": "fa000036",
+      "text": "flisni"
+    },
+    {
+      "hash": "fa000037",
+      "text": "freskët"
+    },
+    {
+      "hash": "fa000038",
+      "text": "fshat"
+    },
+    {
+      "hash": "fa000039",
+      "text": "ftohtë"
+    },
+    {
+      "hash": "fa000040",
+      "text": "gatuan"
+    },
+    {
+      "hash": "fa000041",
+      "text": "gaz"
+    },
+    {
+      "hash": "fa000042",
+      "text": "gotë"
+    },
+    {
+      "hash": "fa000043",
+      "text": "hahet"
+    },
+    {
+      "hash": "fa000044",
+      "text": "herët"
+    },
+    {
+      "hash": "fa000045",
+      "text": "hoteli"
+    },
+    {
+      "hash": "fa000046",
+      "text": "i"
+    },
+    {
+      "hash": "fa000047",
+      "text": "im"
+    },
+    {
+      "hash": "fa000048",
+      "text": "ime"
+    },
+    {
+      "hash": "fa000049",
+      "text": "ishim"
+    },
+    {
+      "hash": "fa000050",
+      "text": "jam"
+    },
+    {
+      "hash": "fa000051",
+      "text": "jeni"
+    },
+    {
+      "hash": "fa000052",
+      "text": "jeton"
+    },
+    {
+      "hash": "fa000053",
+      "text": "jetë"
+    },
+    {
+      "hash": "fa000054",
+      "text": "ka"
+    },
+    {
+      "hash": "fa000055",
+      "text": "kam"
+    },
+    {
+      "hash": "fa000056",
+      "text": "kjo"
+    },
+    {
+      "hash": "fa000057",
+      "text": "koha"
+    },
+    {
+      "hash": "fa000058",
+      "text": "kristaltë"
+    },
+    {
+      "hash": "fa000059",
+      "text": "kthehuni"
+    },
+    {
+      "hash": "fa000060",
+      "text": "ku"
+    },
+    {
+      "hash": "fa000061",
+      "text": "kuptoj"
+    },
+    {
+      "hash": "fa000062",
+      "text": "kuqe"
+    },
+    {
+      "hash": "fa000063",
+      "text": "kushton"
+    },
+    {
+      "hash": "fa000064",
+      "text": "larg"
+    },
+    {
+      "hash": "fa000065",
+      "text": "limon"
+    },
+    {
+      "hash": "fa000066",
+      "text": "lutem"
+    },
+    {
+      "hash": "fa000067",
+      "text": "madh"
+    },
+    {
+      "hash": "fa000068",
+      "text": "mal"
+    },
+    {
+      "hash": "fa000069",
+      "text": "mali"
+    },
+    {
+      "hash": "fa000070",
+      "text": "mbarë"
+    },
+    {
+      "hash": "fa000071",
+      "text": "me"
+    },
+    {
+      "hash": "fa000072",
+      "text": "metra"
+    },
+    {
+      "hash": "fa000073",
+      "text": "miku"
+    },
+    {
+      "hash": "fa000074",
+      "text": "minuta"
+    },
+    {
+      "hash": "fa000075",
+      "text": "mishi"
+    },
+    {
+      "hash": "fa000076",
+      "text": "mjekësi"
+    },
+    {
+      "hash": "fa000077",
+      "text": "motra"
+    },
+    {
+      "hash": "fa000078",
+      "text": "mrekullueshëm"
+    },
+    {
+      "hash": "fa000079",
+      "text": "më"
+    },
+    {
+      "hash": "fa000080",
+      "text": "natën"
+    },
+    {
+      "hash": "fa000081",
+      "text": "ndihmën"
+    },
+    {
+      "hash": "fa000082",
+      "text": "nevojë"
+    },
+    {
+      "hash": "fa000083",
+      "text": "nga"
+    },
+    {
+      "hash": "fa000084",
+      "text": "ngadalë"
+    },
+    {
+      "hash": "fa000085",
+      "text": "ngrohtë"
+    },
+    {
+      "hash": "fa000086",
+      "text": "ngushtë"
+    },
+    {
+      "hash": "fa000087",
+      "text": "nisemi"
+    },
+    {
+      "hash": "fa000088",
+      "text": "njoh"
+    },
+    {
+      "hash": "fa000089",
+      "text": "njëqind"
+    },
+    {
+      "hash": "fa000090",
+      "text": "nuk"
+    },
+    {
+      "hash": "fa000091",
+      "text": "në"
+    },
+    {
+      "hash": "fa000092",
+      "text": "nëna"
+    },
+    {
+      "hash": "fa000093",
+      "text": "ora"
+    },
+    {
+      "hash": "fa000094",
+      "text": "pa"
+    },
+    {
+      "hash": "fa000095",
+      "text": "persona"
+    },
+    {
+      "hash": "fa000096",
+      "text": "pimë"
+    },
+    {
+      "hash": "fa000097",
+      "text": "plazhi"
+    },
+    {
+      "hash": "fa000098",
+      "text": "plot"
+    },
+    {
+      "hash": "fa000099",
+      "text": "punon"
+    },
+    {
+      "hash": "fa000100",
+      "text": "pushime"
+    },
+    {
+      "hash": "fa000101",
+      "text": "për"
+    },
+    {
+      "hash": "fa000102",
+      "text": "përshëndetje"
+    },
+    {
+      "hash": "fa000103",
+      "text": "qendra"
+    },
+    {
+      "hash": "fa000104",
+      "text": "qendër"
+    },
+    {
+      "hash": "fa000105",
+      "text": "qengjit"
+    },
+    {
+      "hash": "fa000106",
+      "text": "quheni"
+    },
+    {
+      "hash": "fa000107",
+      "text": "që"
+    },
+    {
+      "hash": "fa000108",
+      "text": "sa"
+    },
+    {
+      "hash": "fa000109",
+      "text": "sallatë"
+    },
+    {
+      "hash": "fa000110",
+      "text": "se"
+    },
+    {
+      "hash": "fa000111",
+      "text": "shesh"
+    },
+    {
+      "hash": "fa000112",
+      "text": "sheshi"
+    },
+    {
+      "hash": "fa000113",
+      "text": "shihemi"
+    },
+    {
+      "hash": "fa000114",
+      "text": "shijshme"
+    },
+    {
+      "hash": "fa000115",
+      "text": "shishe"
+    },
+    {
+      "hash": "fa000116",
+      "text": "shoku"
+    },
+    {
+      "hash": "fa000117",
+      "text": "shtëpinë"
+    },
+    {
+      "hash": "fa000118",
+      "text": "si"
+    },
+    {
+      "hash": "fa000119",
+      "text": "sigurisht"
+    },
+    {
+      "hash": "fa000120",
+      "text": "spinaq"
+    },
+    {
+      "hash": "fa000121",
+      "text": "stacioni"
+    },
+    {
+      "hash": "fa000122",
+      "text": "studion"
+    },
+    {
+      "hash": "fa000123",
+      "text": "suvenir"
+    },
+    {
+      "hash": "fa000124",
+      "text": "tavolinë"
+    },
+    {
+      "hash": "fa000125",
+      "text": "te"
+    },
+    {
+      "hash": "fa000126",
+      "text": "tonë"
+    },
+    {
+      "hash": "fa000127",
+      "text": "tradicional"
+    },
+    {
+      "hash": "fa000128",
+      "text": "të"
+    },
+    {
+      "hash": "fa000129",
+      "text": "unë"
+    },
+    {
+      "hash": "fa000130",
+      "text": "vend"
+    },
+    {
+      "hash": "fa000131",
+      "text": "vini"
+    },
+    {
+      "hash": "fa000132",
+      "text": "vogël"
+    },
+    {
+      "hash": "fa000133",
+      "text": "çfarë"
+    },
+    {
+      "hash": "fa000134",
+      "text": "çon"
     }
   ]
 }</script>
