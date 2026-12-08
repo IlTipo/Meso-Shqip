@@ -1175,9 +1175,13 @@
        6. MOTORE AUDIO NEURALE ALBANESE (ANILA & ILIR) + 4 VELOCITÀ (1×, 0.75×, 0.5×, 0.25×)
        ========================================================================= */
     let sharedAudioEl = null;
+    let currentLoadedMp3Url = '';
     let audioCtx = null;
     let currentSourceNode = null;
+    const decodedAudioCache = new Map();
     let activeAudioBtn = null;
+    let audioBtnSafetyTimer = null;
+    let speechStartTimer = null;
     let audioSourceMode = 'ready'; // 'ready' | 'hd' | 'browser'
     let fullDialoguePlaying = false;
     let fullDialogueIdx = -1;
@@ -1262,6 +1266,7 @@
     }
 
     function clearActiveAudioBtn() {
+      clearTimeout(audioBtnSafetyTimer);
       if (activeAudioBtn) {
         activeAudioBtn.classList.remove('audio-playing');
         activeAudioBtn = null;
@@ -1272,22 +1277,28 @@
       fullDialogueAbort = true;
       fullDialoguePlaying = false;
       fullDialogueIdx = -1;
+      clearTimeout(speechStartTimer);
       clearActiveAudioBtn();
       try {
         if (sharedAudioEl) {
+          sharedAudioEl.onended = null;
+          sharedAudioEl.onerror = null;
           sharedAudioEl.pause();
           sharedAudioEl.currentTime = 0;
         }
       } catch (e) {}
       try {
         if (currentSourceNode) {
+          currentSourceNode.onended = null;
           currentSourceNode.stop();
           currentSourceNode.disconnect();
           currentSourceNode = null;
         }
       } catch (e) {}
       try {
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+          window.speechSynthesis.cancel();
+        }
       } catch (e) {}
     }
 
@@ -1299,39 +1310,70 @@
         if (onEnd) onEnd();
         return;
       }
-      try {
-        window.speechSynthesis.cancel();
-        const utt = new SpeechSynthesisUtterance(text);
-        const voices = window.speechSynthesis.getVoices();
-        const sqVoice = voices.find(v => /sq|alban/i.test(v.lang)) || voices.find(v => /it-IT/i.test(v.lang));
-        if (sqVoice) utt.voice = sqVoice;
-        utt.lang = sqVoice ? sqVoice.lang : 'sq-AL';
-        utt.rate = Math.max(0.25, Math.min(1.2, rate));
-        utt.pitch = state.voice === 'ilir' ? 0.88 : 1.08;
-        utt.onend = () => {
+      clearTimeout(speechStartTimer);
+      const needsCancel = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+      if (needsCancel) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+
+      const startUtterance = () => {
+        try {
+          if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          }
+          const utt = new SpeechSynthesisUtterance(text);
+          window.__activeUtterance = utt; // Evita garbage collection prima di onend su mobile
+          const voices = window.speechSynthesis.getVoices();
+          const sqVoice = voices.find(v => /sq|alban/i.test(v.lang)) || voices.find(v => /it-IT/i.test(v.lang));
+          if (sqVoice) utt.voice = sqVoice;
+          utt.lang = sqVoice ? sqVoice.lang : 'sq-AL';
+          utt.rate = Math.max(0.25, Math.min(1.2, rate));
+          utt.pitch = state.voice === 'ilir' ? 0.88 : 1.08;
+          let finished = false;
+          const done = () => {
+            if (finished) return;
+            finished = true;
+            window.__activeUtterance = null;
+            clearActiveAudioBtn();
+            if (onEnd) onEnd();
+          };
+          utt.onend = done;
+          utt.onerror = done;
+          window.speechSynthesis.speak(utt);
+        } catch (e) {
           clearActiveAudioBtn();
           if (onEnd) onEnd();
-        };
-        utt.onerror = () => {
-          clearActiveAudioBtn();
-          if (onEnd) onEnd();
-        };
-        window.speechSynthesis.speak(utt);
-      } catch (e) {
-        clearActiveAudioBtn();
-        if (onEnd) onEnd();
+        }
+      };
+
+      // Su iOS Safari / Chrome, chiamare speak() subito dopo cancel() nello stesso tick blocca l'audio successivo
+      if (needsCancel) {
+        speechStartTimer = setTimeout(startUtterance, 65);
+      } else {
+        startUtterance();
       }
     }
 
     async function playViaWebAudio(url, rate, onEnd) {
       const ctx = getAudioCtx();
       if (!ctx) throw new Error('No AudioContext');
-      const res = await fetch(url);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const arr = await res.arrayBuffer();
-      const buf = await ctx.decodeAudioData(arr);
+      if (ctx.state === 'suspended') {
+        await ctx.resume();
+      }
+      let buf = decodedAudioCache.get(url);
+      if (!buf) {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const arr = await res.arrayBuffer();
+        buf = await ctx.decodeAudioData(arr);
+        decodedAudioCache.set(url, buf);
+      }
       if (currentSourceNode) {
-        try { currentSourceNode.stop(); } catch (e) {}
+        try {
+          currentSourceNode.onended = null;
+          currentSourceNode.stop();
+          currentSourceNode.disconnect();
+        } catch (e) {}
       }
       const src = ctx.createBufferSource();
       src.buffer = buf;
@@ -1360,16 +1402,18 @@
         fullDialogueAbort = true;
         fullDialoguePlaying = false;
       }
+      clearTimeout(speechStartTimer);
       clearActiveAudioBtn();
       if (btn) {
         activeAudioBtn = btn;
         btn.classList.add('audio-playing');
+        audioBtnSafetyTimer = setTimeout(clearActiveAudioBtn, 7000);
       }
 
       const hash = audioHash(clean);
       const mp3Url = `audio/${voice}/${hash}.mp3`;
 
-      // Per velocità molto lente (<= 0.5x), Web Audio API funziona in modo fluido anche su iPhone Safari
+      // Per velocità molto lente (<= 0.5x), Web Audio API funziona in modo fluido e ripetibile anche su iPhone Safari
       if (rate <= 0.5) {
         playViaWebAudio(mp3Url, rate, onEnd).catch(() => {
           fallbackSpeakBrowser(clean, rate, onEnd);
@@ -1382,14 +1426,26 @@
           sharedAudioEl = new Audio();
           sharedAudioEl.preload = 'auto';
         }
+        sharedAudioEl.onended = null;
+        sharedAudioEl.onerror = null;
         sharedAudioEl.pause();
-        sharedAudioEl.src = mp3Url;
+
+        if (currentLoadedMp3Url === mp3Url && sharedAudioEl.readyState >= 2) {
+          sharedAudioEl.currentTime = 0;
+        } else {
+          currentLoadedMp3Url = mp3Url;
+          sharedAudioEl.src = mp3Url;
+          sharedAudioEl.currentTime = 0;
+          sharedAudioEl.load();
+        }
+
         sharedAudioEl.playbackRate = rate;
         sharedAudioEl.onended = () => {
           clearActiveAudioBtn();
           if (onEnd) onEnd();
         };
         sharedAudioEl.onerror = () => {
+          currentLoadedMp3Url = '';
           fallbackSpeakBrowser(clean, rate, onEnd);
         };
         const p = sharedAudioEl.play();
@@ -1398,10 +1454,12 @@
             audioSourceMode = 'hd';
             syncChromeUI();
           }).catch(() => {
+            currentLoadedMp3Url = '';
             fallbackSpeakBrowser(clean, rate, onEnd);
           });
         }
       } catch (e) {
+        currentLoadedMp3Url = '';
         fallbackSpeakBrowser(clean, rate, onEnd);
       }
     }
@@ -1992,6 +2050,18 @@
       return copy;
     }
 
+    const PROPER_NOUNS_LOWER = new Set([
+      'italia', 'tiranë', 'tiranës', 'tirana', 'durrës', 'shqipëri', 'shqipëria',
+      'anila', 'iliri', 'sheshi', 'skënderbej', 'ksamil-it', 'rinasit', 'jon'
+    ]);
+
+    function normalizeBuilderWord(w) {
+      const clean = String(w || '').trim();
+      if (!clean) return clean;
+      if (PROPER_NOUNS_LOWER.has(clean.toLowerCase())) return clean;
+      return clean.toLowerCase();
+    }
+
     function buildSessionQuestions(vocabIds, listeningOnly = false) {
       const items = vocabIds.map(id => VOCAB_ITEMS.find(v => v.id === id)).filter(Boolean);
       const questions = [];
@@ -2023,9 +2093,12 @@
             pron: item.pron
           });
         } else if (mode === 2 && item.exSq.split(' ').length >= 3) {
-          // Costruisci la frase
-          const words = item.exSq.replace(/[?!.,]/g, '').split(/\s+/).filter(Boolean);
-          const extraWords = ['shumë', 'sot', 'ju', 'mirë'].filter(w => !words.includes(w)).slice(0, 2);
+          // Costruisci la frase (parole normalizzate così la prima parola non svela subito l'ordine)
+          const rawWords = item.exSq.replace(/[?!.,]/g, '').split(/\s+/).filter(Boolean);
+          const words = rawWords.map(normalizeBuilderWord);
+          const extraWords = ['shumë', 'sot', 'ju', 'mirë']
+            .filter(extra => !words.some(w => w.toLowerCase() === extra.toLowerCase()))
+            .slice(0, 2);
           questions.push({
             type: 'builder',
             prompt: `Traduci in albanese: "${item.exIt}"`,
@@ -2094,7 +2167,11 @@
           return;
         }
         title = 'Ripasso Errori';
-        qs = state.mistakes.slice(0, 8).map(m => ({ ...m }));
+        qs = state.mistakes.slice(0, 8).map(m => ({
+          ...m,
+          options: m.options ? shuffle([...m.options]) : undefined,
+          bankWords: m.bankWords ? shuffle([...m.bankWords]) : undefined
+        }));
       } else if (mode === 'listening') {
         title = 'Solo Ascolto';
         const sample = shuffle(VOCAB_ITEMS).slice(0, 6).map(v => v.id);
@@ -2134,7 +2211,8 @@
       lp.classList.remove('hidden');
       renderLessonPlayer();
       const q = lessonSession.questions[lessonSession.qIndex];
-      if (q && (q.type === 'listen' || q.type === 'mcq')) {
+      // L'audio automatico parte SOLO negli esercizi di ascolto, mai in quelli dove bisogna scegliere la parola!
+      if (q && q.type === 'listen') {
         setTimeout(() => speakAlbanian(q.sq), 220);
       }
     }
@@ -2523,7 +2601,8 @@
         lessonSession.isCorrect = false;
         renderLessonPlayer();
         const nextQ = lessonSession.questions[lessonSession.qIndex];
-        if (nextQ && (nextQ.type === 'listen' || nextQ.type === 'mcq')) {
+        // L'audio automatico parte SOLO negli esercizi di ascolto, mai in quelli dove bisogna scegliere la parola!
+        if (nextQ && nextQ.type === 'listen') {
           setTimeout(() => speakAlbanian(nextQ.sq), 200);
         }
       } else {
