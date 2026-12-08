@@ -1172,21 +1172,83 @@
     }
 
     /* =========================================================================
-       6. MOTORE AUDIO NEURALE ALBANESE (ANILA & ILIR) + 4 VELOCITÀ (1×, 0.75×, 0.5×, 0.25×)
+       6. MOTORE AUDIO NEURALE ALBANESE (ANILA & ILIR) + SBLOCCO iOS + FALLBACK FONETICO
        ========================================================================= */
     let sharedAudioEl = null;
     let currentLoadedMp3Url = '';
     let audioCtx = null;
     let currentSourceNode = null;
     const decodedAudioCache = new Map();
+    const failedMp3Cache = new Set();
+    let manifestLookupMap = null;
+    let iosAudioUnlocked = false;
+    let iosSpeechUnlocked = false;
     let activeAudioBtn = null;
     let audioBtnSafetyTimer = null;
     let speechStartTimer = null;
+    let playSequenceToken = 0;
     let audioSourceMode = 'ready'; // 'ready' | 'hd' | 'browser'
     let fullDialoguePlaying = false;
     let fullDialogueIdx = -1;
     let fullDialogueId = null;
     let fullDialogueAbort = false;
+
+    // FNV-1a 32-bit UTF-8 hash identico a quello della GitHub Action (mantiene i 190 hash invariati)
+    function audioHash(str) {
+      let h = 0x811c9dc5;
+      const bytes = new TextEncoder().encode(String(str).trim());
+      for (let i = 0; i < bytes.length; i++) {
+        h ^= bytes[i];
+        h = Math.imul(h, 0x01000193);
+      }
+      return (h >>> 0).toString(16).padStart(8, '0');
+    }
+
+    // Costruisce la mappa di ricerca veloce dal manifest JSON (esatto, minuscolo e senza punteggiatura)
+    function getManifestLookup() {
+      if (manifestLookupMap) return manifestLookupMap;
+      manifestLookupMap = new Map();
+      try {
+        const el = document.getElementById('audio-manifest');
+        if (el) {
+          const parsed = JSON.parse(el.textContent);
+          if (parsed && Array.isArray(parsed.items)) {
+            parsed.items.forEach(item => {
+              if (!item || !item.text || !item.hash) return;
+              const exact = String(item.text).trim();
+              const lower = exact.toLowerCase();
+              const stripped = lower.replace(/[?!.,;:«»"“”()]/g, '').replace(/\s+/g, ' ').trim();
+              if (!manifestLookupMap.has(exact)) manifestLookupMap.set(exact, item.hash);
+              if (!manifestLookupMap.has(lower)) manifestLookupMap.set(lower, item.hash);
+              if (stripped && !manifestLookupMap.has(stripped)) manifestLookupMap.set(stripped, item.hash);
+            });
+          }
+        }
+      } catch (e) {}
+      return manifestLookupMap;
+    }
+
+    // Risolve l'hash MP3 nel manifest controllando anche varianti di punteggiatura e separatori "/"
+    function resolveManifestHash(text) {
+      const clean = String(text || '').trim();
+      if (!clean) return null;
+      const map = getManifestLookup();
+      if (map.has(clean)) return map.get(clean);
+
+      const lower = clean.toLowerCase();
+      if (map.has(lower)) return map.get(lower);
+
+      const stripped = lower.replace(/[?!.,;:«»"“”()]/g, '').replace(/\s+/g, ' ').trim();
+      if (stripped && map.has(stripped)) return map.get(stripped);
+
+      if (clean.includes('/')) {
+        const firstPart = clean.split('/')[0].trim();
+        if (firstPart && map.has(firstPart)) return map.get(firstPart);
+        const firstLower = firstPart.toLowerCase();
+        if (firstLower && map.has(firstLower)) return map.get(firstLower);
+      }
+      return null;
+    }
 
     function getAudioCtx() {
       if (!audioCtx) {
@@ -1197,6 +1259,47 @@
         audioCtx.resume().catch(() => {});
       }
       return audioCtx;
+    }
+
+    // Sblocca Web Audio API e SpeechSynthesis sincronamente dentro il tocco dell'utente su iPhone/iPad
+    function unlockAudioOnGesture() {
+      try {
+        const ctx = getAudioCtx();
+        if (ctx && !iosAudioUnlocked) {
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+          const silentBuf = ctx.createBuffer(1, 1, 22050);
+          const src = ctx.createBufferSource();
+          src.buffer = silentBuf;
+          src.connect(ctx.destination);
+          src.start(0);
+          iosAudioUnlocked = true;
+        }
+      } catch (e) {}
+
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.getVoices();
+          if (!iosSpeechUnlocked && !window.speechSynthesis.speaking) {
+            const primer = new SpeechSynthesisUtterance(' ');
+            primer.volume = 0;
+            primer.rate = 2;
+            window.speechSynthesis.speak(primer);
+            iosSpeechUnlocked = true;
+          }
+        }
+      } catch (e) {}
+    }
+
+    ['pointerdown', 'touchstart', 'click'].forEach(evtName => {
+      document.addEventListener(evtName, unlockAudioOnGesture, { passive: true, capture: true });
+    });
+
+    if ('speechSynthesis' in window && typeof window.speechSynthesis.addEventListener === 'function') {
+      window.speechSynthesis.addEventListener('voiceschanged', () => {
+        try { window.speechSynthesis.getVoices(); } catch (e) {}
+      });
     }
 
     function playSfx(type) {
@@ -1240,17 +1343,6 @@
       } catch (e) {}
     }
 
-    // FNV-1a 32-bit UTF-8 hash identico a quello della GitHub Action
-    function audioHash(str) {
-      let h = 0x811c9dc5;
-      const bytes = new TextEncoder().encode(String(str).trim());
-      for (let i = 0; i < bytes.length; i++) {
-        h ^= bytes[i];
-        h = Math.imul(h, 0x01000193);
-      }
-      return (h >>> 0).toString(16).padStart(8, '0');
-    }
-
     function setAudioVoice(v) {
       state.voice = v === 'ilir' ? 'ilir' : 'anila';
       saveState();
@@ -1274,6 +1366,7 @@
     }
 
     function stopAllAudio() {
+      playSequenceToken++;
       fullDialogueAbort = true;
       fullDialoguePlaying = false;
       fullDialogueIdx = -1;
@@ -1302,7 +1395,25 @@
       } catch (e) {}
     }
 
-    function fallbackSpeakBrowser(text, rate, onEnd) {
+    // Adatta la grafia albanese per una pronuncia naturale quando si usa una voce italiana di riserva su iOS
+    function albanianToItalianPhonetic(sqText) {
+      return String(sqText || '')
+        .replace(/Ë/g, 'E').replace(/ë/g, 'e')
+        .replace(/Ç/g, 'Ci').replace(/ç/g, 'c')
+        .replace(/Sh/g, 'Sc').replace(/sh/g, 'sc')
+        .replace(/Xh/g, 'Gi').replace(/xh/g, 'g')
+        .replace(/Gj/g, 'Gh').replace(/gj/g, 'gh')
+        .replace(/Nj/g, 'Gn').replace(/nj/g, 'gn')
+        .replace(/Th/g, 'T').replace(/th/g, 't')
+        .replace(/Dh/g, 'D').replace(/dh/g, 'd')
+        .replace(/Ll/g, 'L').replace(/ll/g, 'l')
+        .replace(/Y/g, 'U').replace(/y/g, 'u')
+        .replace(/Q/g, 'Ch').replace(/q/g, 'ch')
+        .replace(/X/g, 'Dz').replace(/x/g, 'dz');
+    }
+
+    function fallbackSpeakBrowser(text, rate, onEnd, token) {
+      if (token !== undefined && token !== playSequenceToken) return;
       audioSourceMode = 'browser';
       syncChromeUI();
       if (!('speechSynthesis' in window)) {
@@ -1317,44 +1428,58 @@
       }
 
       const startUtterance = () => {
+        if (token !== undefined && token !== playSequenceToken) return;
         try {
           if (window.speechSynthesis.paused) {
             window.speechSynthesis.resume();
           }
-          const utt = new SpeechSynthesisUtterance(text);
-          window.__activeUtterance = utt; // Evita garbage collection prima di onend su mobile
           const voices = window.speechSynthesis.getVoices();
-          const sqVoice = voices.find(v => /sq|alban/i.test(v.lang)) || voices.find(v => /it-IT/i.test(v.lang));
-          if (sqVoice) utt.voice = sqVoice;
-          utt.lang = sqVoice ? sqVoice.lang : 'sq-AL';
-          utt.rate = Math.max(0.25, Math.min(1.2, rate));
-          utt.pitch = state.voice === 'ilir' ? 0.88 : 1.08;
+          const sqVoice = voices.find(v => /sq|alban/i.test(v.lang));
+          const itVoice = voices.find(v => /it-IT|it_/i.test(v.lang)) || voices.find(v => v.default) || voices[0];
+
+          const chosenVoice = sqVoice || itVoice || null;
+          const spokenText = sqVoice ? text : albanianToItalianPhonetic(text);
+
+          const utt = new SpeechSynthesisUtterance(spokenText);
+          window.__activeUtterance = utt; // Evita garbage collection prima di onend su iOS/mobile
+          if (chosenVoice) {
+            utt.voice = chosenVoice;
+            utt.lang = chosenVoice.lang;
+          } else {
+            utt.lang = 'it-IT';
+          }
+          utt.rate = Math.max(0.35, Math.min(1.15, rate));
+          utt.pitch = state.voice === 'ilir' ? 0.88 : 1.06;
+
           let finished = false;
           const done = () => {
             if (finished) return;
             finished = true;
             window.__activeUtterance = null;
             clearActiveAudioBtn();
-            if (onEnd) onEnd();
+            if (onEnd && (token === undefined || token === playSequenceToken)) onEnd();
           };
           utt.onend = done;
           utt.onerror = done;
           window.speechSynthesis.speak(utt);
         } catch (e) {
           clearActiveAudioBtn();
-          if (onEnd) onEnd();
+          if (onEnd && (token === undefined || token === playSequenceToken)) onEnd();
         }
       };
 
-      // Su iOS Safari / Chrome, chiamare speak() subito dopo cancel() nello stesso tick blocca l'audio successivo
       if (needsCancel) {
-        speechStartTimer = setTimeout(startUtterance, 65);
+        speechStartTimer = setTimeout(startUtterance, 60);
       } else {
         startUtterance();
       }
     }
 
-    async function playViaWebAudio(url, rate, onEnd) {
+    // Riproduzione HD via Web Audio API con cache istantanea e controllo integrità MP3
+    async function playViaWebAudio(url, rate, onEnd, token) {
+      if (failedMp3Cache.has(url)) {
+        throw new Error('Cached MP3 failure');
+      }
       const ctx = getAudioCtx();
       if (!ctx) throw new Error('No AudioContext');
       if (ctx.state === 'suspended') {
@@ -1363,11 +1488,26 @@
       let buf = decodedAudioCache.get(url);
       if (!buf) {
         const res = await fetch(url);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        if (!res.ok) {
+          failedMp3Cache.add(url);
+          throw new Error('HTTP ' + res.status);
+        }
         const arr = await res.arrayBuffer();
-        buf = await ctx.decodeAudioData(arr);
+        if (!arr || arr.byteLength < 256) {
+          failedMp3Cache.add(url);
+          throw new Error('Empty MP3');
+        }
+        try {
+          buf = await ctx.decodeAudioData(arr);
+        } catch (decodeErr) {
+          failedMp3Cache.add(url);
+          throw decodeErr;
+        }
         decodedAudioCache.set(url, buf);
       }
+
+      if (token !== playSequenceToken) return;
+
       if (currentSourceNode) {
         try {
           currentSourceNode.onended = null;
@@ -1375,6 +1515,7 @@
           currentSourceNode.disconnect();
         } catch (e) {}
       }
+
       const src = ctx.createBufferSource();
       src.buffer = buf;
       src.playbackRate.value = rate;
@@ -1385,16 +1526,73 @@
       src.onended = () => {
         if (currentSourceNode === src) currentSourceNode = null;
         clearActiveAudioBtn();
-        if (onEnd) onEnd();
+        if (onEnd && token === playSequenceToken) onEnd();
       };
       src.start(0);
     }
 
-    function speakAlbanian(text, opts = {}) {
+    // Fallback secondario HTMLAudioElement se Web Audio API non è disponibile
+    function playViaHtmlAudio(url, rate, onEnd, token) {
+      return new Promise((resolve, reject) => {
+        if (failedMp3Cache.has(url)) {
+          reject(new Error('Cached MP3 failure'));
+          return;
+        }
+        try {
+          if (!sharedAudioEl) {
+            sharedAudioEl = new Audio();
+            sharedAudioEl.preload = 'auto';
+          }
+          sharedAudioEl.onended = null;
+          sharedAudioEl.onerror = null;
+          sharedAudioEl.pause();
+
+          if (currentLoadedMp3Url !== url) {
+            currentLoadedMp3Url = url;
+            sharedAudioEl.src = url;
+          }
+          sharedAudioEl.currentTime = 0;
+          sharedAudioEl.playbackRate = rate;
+
+          sharedAudioEl.onended = () => {
+            clearActiveAudioBtn();
+            if (onEnd && token === playSequenceToken) onEnd();
+          };
+          sharedAudioEl.onerror = () => {
+            currentLoadedMp3Url = '';
+            failedMp3Cache.add(url);
+            reject(new Error('HTMLAudio error'));
+          };
+
+          const p = sharedAudioEl.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              audioSourceMode = 'hd';
+              syncChromeUI();
+              resolve();
+            }).catch(err => {
+              currentLoadedMp3Url = '';
+              reject(err);
+            });
+          } else {
+            resolve();
+          }
+        } catch (e) {
+          currentLoadedMp3Url = '';
+          reject(e);
+        }
+      });
+    }
+
+    async function speakAlbanian(text, opts = {}) {
       const clean = String(text || '').trim();
       if (!clean) return;
+
+      unlockAudioOnGesture();
+
       const btn = opts.btn || null;
       const voice = opts.voice || state.voice || 'anila';
+      const altVoice = voice === 'anila' ? 'ilir' : 'anila';
       const rate = opts.rate || state.speed || 1;
       const onEnd = opts.onEnd || null;
 
@@ -1402,65 +1600,64 @@
         fullDialogueAbort = true;
         fullDialoguePlaying = false;
       }
+
+      playSequenceToken++;
+      const myToken = playSequenceToken;
+
       clearTimeout(speechStartTimer);
       clearActiveAudioBtn();
+
+      try {
+        if (currentSourceNode) {
+          currentSourceNode.onended = null;
+          currentSourceNode.stop();
+          currentSourceNode.disconnect();
+          currentSourceNode = null;
+        }
+        if (sharedAudioEl && !sharedAudioEl.paused) {
+          sharedAudioEl.onended = null;
+          sharedAudioEl.onerror = null;
+          sharedAudioEl.pause();
+        }
+      } catch (e) {}
+
       if (btn) {
         activeAudioBtn = btn;
         btn.classList.add('audio-playing');
         audioBtnSafetyTimer = setTimeout(clearActiveAudioBtn, 7000);
       }
 
-      const hash = audioHash(clean);
-      const mp3Url = `audio/${voice}/${hash}.mp3`;
+      // 1. Cerca nel manifest (corrispondenza esatta o normalizzata senza punteggiatura)
+      const hash = resolveManifestHash(clean);
 
-      // Per velocità molto lente (<= 0.5x), Web Audio API funziona in modo fluido e ripetibile anche su iPhone Safari
-      if (rate <= 0.5) {
-        playViaWebAudio(mp3Url, rate, onEnd).catch(() => {
-          fallbackSpeakBrowser(clean, rate, onEnd);
-        });
+      // Se la parola non è nel manifest (es. singola parola nel costruttore di frasi), usa subito la voce di sintesi sbloccata
+      if (!hash) {
+        fallbackSpeakBrowser(clean, rate, onEnd, myToken);
         return;
       }
 
+      const primaryUrl = `audio/${voice}/${hash}.mp3`;
+      const backupUrl = `audio/${altVoice}/${hash}.mp3`;
+
+      // 2. Prova prima l'MP3 HD della voce scelta (Web Audio API -> HTMLAudio), poi l'altra voce, infine voce browser
       try {
-        if (!sharedAudioEl) {
-          sharedAudioEl = new Audio();
-          sharedAudioEl.preload = 'auto';
+        await playViaWebAudio(primaryUrl, rate, onEnd, myToken);
+        return;
+      } catch (e1) {
+        if (myToken !== playSequenceToken) return;
+        try {
+          await playViaHtmlAudio(primaryUrl, rate, onEnd, myToken);
+          return;
+        } catch (e2) {
+          if (myToken !== playSequenceToken) return;
+          try {
+            await playViaWebAudio(backupUrl, rate, onEnd, myToken);
+            return;
+          } catch (e3) {
+            if (myToken !== playSequenceToken) return;
+            fallbackSpeakBrowser(clean, rate, onEnd, myToken);
+          }
         }
-        sharedAudioEl.onended = null;
-        sharedAudioEl.onerror = null;
-        sharedAudioEl.pause();
-
-        if (currentLoadedMp3Url === mp3Url && sharedAudioEl.readyState >= 2) {
-          sharedAudioEl.currentTime = 0;
-        } else {
-          currentLoadedMp3Url = mp3Url;
-          sharedAudioEl.src = mp3Url;
-          sharedAudioEl.currentTime = 0;
-          sharedAudioEl.load();
-        }
-
-        sharedAudioEl.playbackRate = rate;
-        sharedAudioEl.onended = () => {
-          clearActiveAudioBtn();
-          if (onEnd) onEnd();
-        };
-        sharedAudioEl.onerror = () => {
-          currentLoadedMp3Url = '';
-          fallbackSpeakBrowser(clean, rate, onEnd);
-        };
-        const p = sharedAudioEl.play();
-        if (p && typeof p.then === 'function') {
-          p.then(() => {
-            audioSourceMode = 'hd';
-            syncChromeUI();
-          }).catch(() => {
-            currentLoadedMp3Url = '';
-            fallbackSpeakBrowser(clean, rate, onEnd);
-          });
-        }
-      } catch (e) {
-        currentLoadedMp3Url = '';
-        fallbackSpeakBrowser(clean, rate, onEnd);
       }
     }
 
@@ -2126,6 +2323,7 @@
     }
 
     function startUnitNode(unitId, nodeId) {
+      unlockAudioOnGesture();
       const unit = UNITS.find(u => u.id === unitId);
       if (!unit) return;
       const node = unit.nodes.find(n => n.id === nodeId);
@@ -2158,6 +2356,7 @@
     }
 
     function startCustomPractice(mode) {
+      unlockAudioOnGesture();
       let title = 'Pratica';
       let qs = [];
 
@@ -2213,7 +2412,10 @@
       const q = lessonSession.questions[lessonSession.qIndex];
       // L'audio automatico parte SOLO negli esercizi di ascolto, mai in quelli dove bisogna scegliere la parola!
       if (q && q.type === 'listen') {
-        setTimeout(() => speakAlbanian(q.sq), 220);
+        setTimeout(() => {
+          const listenBtn = document.getElementById('lp-listen-btn');
+          speakAlbanian(q.sq, { btn: listenBtn });
+        }, 180);
       }
     }
 
@@ -2347,7 +2549,7 @@
         return `
           <div class="space-y-4">
             <div class="flex items-center justify-center gap-3 py-2">
-              <button type="button" onclick="speakAlbanian('${q.sq.replace(/'/g, "\\'")}', { btn: this })" class="min-h-[64px] px-6 py-3.5 rounded-2xl btn-3d btn-3d-crimson font-black text-base flex items-center gap-2.5 shadow-lg">
+              <button id="lp-listen-btn" type="button" onclick="speakAlbanian('${q.sq.replace(/'/g, "\\'")}', { btn: this })" class="min-h-[64px] px-6 py-3.5 rounded-2xl btn-3d btn-3d-crimson font-black text-base flex items-center gap-2.5 shadow-lg">
                 <span class="text-2xl">🔊</span>
                 <span>Ascolta</span>
               </button>
@@ -2589,6 +2791,7 @@
 
     function lpNext() {
       if (!lessonSession) return;
+      unlockAudioOnGesture();
       if (lessonSession.qIndex + 1 < lessonSession.questions.length) {
         lessonSession.qIndex++;
         lessonSession.selectedOption = null;
@@ -2603,7 +2806,10 @@
         const nextQ = lessonSession.questions[lessonSession.qIndex];
         // L'audio automatico parte SOLO negli esercizi di ascolto, mai in quelli dove bisogna scegliere la parola!
         if (nextQ && nextQ.type === 'listen') {
-          setTimeout(() => speakAlbanian(nextQ.sq), 200);
+          setTimeout(() => {
+            const listenBtn = document.getElementById('lp-listen-btn');
+            speakAlbanian(nextQ.sq, { btn: listenBtn });
+          }, 160);
         }
       } else {
         lessonSession.finished = true;
@@ -2858,6 +3064,7 @@
     }
 
     function playFullDialogue(dialId) {
+      unlockAudioOnGesture();
       const dial = DIALOGUES.find(d => d.id === dialId);
       if (!dial) return;
       if (fullDialoguePlaying && fullDialogueId === dialId) {
