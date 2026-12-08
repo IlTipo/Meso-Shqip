@@ -230,48 +230,6 @@
       animation: floatBounce 2.2s ease-in-out infinite;
     }
 
-    @keyframes sadSigh {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(4px) rotate(-1.2deg); }
-    }
-    .animate-sad-sigh {
-      animation: sadSigh 2.8s ease-in-out infinite;
-    }
-
-    @keyframes kissHeartLeft {
-      0% { transform: translate(0px, 0px) scale(0.45); opacity: 0; }
-      20% { opacity: 1; }
-      80% { opacity: 0.95; }
-      100% { transform: translate(-22px, -18px) scale(1.15); opacity: 0; }
-    }
-    @keyframes kissHeartRight {
-      0% { transform: translate(0px, 0px) scale(0.45); opacity: 0; }
-      20% { opacity: 1; }
-      80% { opacity: 0.95; }
-      100% { transform: translate(22px, -18px) scale(1.15); opacity: 0; }
-    }
-    .kiss-heart-left {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: kissHeartLeft 2.1s ease-out infinite;
-    }
-    .kiss-heart-right {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: kissHeartRight 2.1s ease-out infinite 0.55s;
-    }
-
-    @keyframes tearDrop {
-      0%, 15% { transform: translateY(0px); opacity: 0.95; }
-      75% { transform: translateY(6px); opacity: 0.85; }
-      100% { transform: translateY(9px); opacity: 0; }
-    }
-    .sad-tear {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: tearDrop 2.4s ease-in infinite;
-    }
-
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
@@ -403,9 +361,6 @@
   <!-- SCHERMATA INIZIALE A TUTTO SCHERMO: AGGIUNGI ALLA HOME -->
   <div id="home-guide-overlay" class="fixed inset-0 z-50 hidden bg-[var(--bg-page)] flex flex-col overflow-hidden"></div>
 
-  <!-- SCHERMATA GRANDE DI APERTURA: MESSAGGIO SPECIALE -->
-  <div id="love-apology-overlay" class="fixed inset-0 z-[60] hidden bg-[var(--bg-page)] flex flex-col overflow-hidden"></div>
-
   <!-- FULL-SCREEN LESSON PLAYER -->
   <div id="lesson-player" class="fixed inset-0 z-50 hidden bg-[var(--bg-page)] flex flex-col overflow-hidden"></div>
 
@@ -460,77 +415,6 @@
           <!-- Zampette -->
           <rect x="44" y="93" width="11" height="7" rx="3.5" fill="#FBBF24"/>
           <rect x="65" y="93" width="11" height="7" rx="3.5" fill="#FBBF24"/>
-        </svg>
-      `;
-    }
-
-    function getSadKissLogoSVG(sizeClass = 'w-full h-full') {
-      return `
-        <svg viewBox="0 0 160 150" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs>
-            <linearGradient id="sqBgSadKiss" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#E11D48"/>
-              <stop offset="100%" stop-color="#881337"/>
-            </linearGradient>
-          </defs>
-          <!-- Sfondo logo arrotondato centrato -->
-          <rect x="20" y="15" width="120" height="120" rx="30" fill="url(#sqBgSadKiss)"/>
-
-          <g class="animate-sad-sigh">
-            <!-- Ali abbassate giù di morale -->
-            <ellipse cx="47" cy="92" rx="14" ry="22" transform="rotate(16 47 92)" fill="#18222F"/>
-            <ellipse cx="113" cy="92" rx="14" ry="22" transform="rotate(-16 113 92)" fill="#18222F"/>
-
-            <!-- Corpo centrale paffuto leggermente abbassato -->
-            <rect x="54" y="61" width="52" height="52" rx="26" fill="#1E293B"/>
-            <!-- Petto chiaro con cuoricino -->
-            <ellipse cx="80" cy="91" rx="16" ry="17" fill="#334155"/>
-            <path d="M80 98 C80 98 71 92 71 86.5 C71 83.8 73.2 82 75.6 82 C77.5 82 79 83.2 80 84.8 C81 83.2 82.5 82 84.4 82 C86.8 82 89 83.8 89 86.5 C89 92 80 98 80 98 Z" fill="#FB7185" opacity="0.9"/>
-
-            <!-- Testa Sinistra (giù di morale + manda un bacino) -->
-            <circle cx="64" cy="59" r="18" fill="#1E293B"/>
-            <!-- Occhio sinistro grande e lucido -->
-            <circle cx="62" cy="58" r="6.8" fill="#FFFFFF"/>
-            <circle cx="61" cy="59.2" r="3.8" fill="#0F172A"/>
-            <circle cx="59.4" cy="57.2" r="1.7" fill="#FFFFFF"/>
-            <circle cx="62.7" cy="60.8" r="0.9" fill="#FFFFFF"/>
-            <!-- Sopracciglio triste piegato verso il basso all'esterno -->
-            <path d="M54 53 Q60 51 67 48.5" stroke="#0F172A" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-            <!-- Lacrimuccia -->
-            <path class="sad-tear" d="M58 64.5 C58 64.5 55.5 68 55.5 69.5 C55.5 70.9 56.6 72 58 72 C59.4 72 60.5 70.9 60.5 69.5 C60.5 68 58 64.5 58 64.5 Z" fill="#38BDF8"/>
-            <!-- Guancetta arrossata -->
-            <ellipse cx="56" cy="65" rx="3.4" ry="2.1" fill="#FB7185" opacity="0.85"/>
-            <!-- Becco a cuoricino/bacino proteso verso sinistra -->
-            <path d="M43 59.5 C46.5 57.5 50 57.2 54 57.8 L54 63.4 C50 64.2 46.5 63.8 43 61.8 C44.5 60.8 44.5 60.5 43 59.5 Z" fill="#FBBF24"/>
-
-            <!-- Testa Destra (giù di morale + manda un bacino) -->
-            <circle cx="96" cy="59" r="18" fill="#1E293B"/>
-            <!-- Occhio destro grande e lucido -->
-            <circle cx="98" cy="58" r="6.8" fill="#FFFFFF"/>
-            <circle cx="99" cy="59.2" r="3.8" fill="#0F172A"/>
-            <circle cx="97.4" cy="57.2" r="1.7" fill="#FFFFFF"/>
-            <circle cx="100.7" cy="60.8" r="0.9" fill="#FFFFFF"/>
-            <!-- Sopracciglio triste piegato verso il basso all'esterno -->
-            <path d="M106 53 Q100 51 93 48.5" stroke="#0F172A" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-            <!-- Lacrimuccia -->
-            <path class="sad-tear" d="M102 64.5 C102 64.5 99.5 68 99.5 69.5 C99.5 70.9 100.6 72 102 72 C103.4 72 104.5 70.9 104.5 69.5 C104.5 68 102 64.5 102 64.5 Z" fill="#38BDF8"/>
-            <!-- Guancetta arrossata -->
-            <ellipse cx="104" cy="65" rx="3.4" ry="2.1" fill="#FB7185" opacity="0.85"/>
-            <!-- Becco a cuoricino/bacino proteso verso destra -->
-            <path d="M117 59.5 C113.5 57.5 110 57.2 106 57.8 L106 63.4 C110 64.2 113.5 63.8 117 61.8 C115.5 60.8 115.5 60.5 117 59.5 Z" fill="#FBBF24"/>
-
-            <!-- Zampette -->
-            <rect x="64" y="110" width="11" height="7" rx="3.5" fill="#FBBF24"/>
-            <rect x="85" y="110" width="11" height="7" rx="3.5" fill="#FBBF24"/>
-          </g>
-
-          <!-- Cuoricini del bacino che volano dai becchi -->
-          <g class="kiss-heart-left">
-            <path d="M34 55 C34 55 24 48.2 24 42.3 C24 39.2 26.5 37 29.3 37 C31.4 37 33 38.3 34 40 C35 38.3 36.6 37 38.7 37 C41.5 37 44 39.2 44 42.3 C44 48.2 34 55 34 55 Z" fill="#FF2D55" stroke="#FFFFFF" stroke-width="1.6"/>
-          </g>
-          <g class="kiss-heart-right">
-            <path d="M126 55 C126 55 116 48.2 116 42.3 C116 39.2 118.5 37 121.3 37 C123.4 37 125 38.3 126 40 C127 38.3 128.6 37 130.7 37 C133.5 37 136 39.2 136 42.3 C136 48.2 126 55 126 55 Z" fill="#FF2D55" stroke="#FFFFFF" stroke-width="1.6"/>
-          </g>
         </svg>
       `;
     }
@@ -1065,12 +949,6 @@
 
     function goBackPage() {
       stopAllAudio();
-      // 0. Se la schermata speciale di apertura è attiva, chiudila
-      const loveOverlay = document.getElementById('love-apology-overlay');
-      if (loveOverlay && !loveOverlay.classList.contains('hidden')) {
-        closeLoveApologyOverlay();
-        return;
-      }
       // 1. Se il player lezione è aperto, chiudilo e torna alla pagina precedente
       const lp = document.getElementById('lesson-player');
       if (lp && !lp.classList.contains('hidden')) {
@@ -1163,59 +1041,8 @@
     }
 
     /* =========================================================================
-       5. SCHERMATA INIZIALE A TUTTO SCHERMO: AGGIUNGI ALLA HOME + MESSAGGIO SPECIALE
+       5. SCHERMATA INIZIALE A TUTTO SCHERMO: AGGIUNGI ALLA HOME
        ========================================================================= */
-    function openLoveApologyOverlay() {
-      const el = document.getElementById('love-apology-overlay');
-      if (!el) return;
-
-      el.innerHTML = `
-        <div class="relative flex-1 flex flex-col justify-between max-w-lg w-full mx-auto px-5 modal-safe-top modal-safe-bottom overflow-y-auto">
-          <div class="flex justify-end pt-1">
-            <button
-              type="button"
-              onclick="closeLoveApologyOverlay()"
-              aria-label="Chiudi schermata"
-              class="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl subtle-surface text-sm font-black text-[var(--text-muted)] hover:text-crimson transition"
-            >
-              ✕
-            </button>
-          </div>
-
-          <div class="my-auto py-4 text-center flex flex-col items-center space-y-5 fade-in">
-            <div class="w-48 h-44 sm:w-56 sm:h-52 mx-auto drop-shadow-2xl">
-              ${getSadKissLogoSVG('w-full h-full')}
-            </div>
-
-            <div class="space-y-2.5 px-2">
-              <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-crimson/15 text-crimson text-xs font-black tracking-wider uppercase">
-                🥺 Un bacino per te 💋
-              </div>
-              <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight text-crimson drop-shadow-sm">
-                AMORE MIO<br/>SCUSAMI<br/>TI AMO
-              </h1>
-            </div>
-          </div>
-
-          <div class="pt-3">
-            <button
-              type="button"
-              onclick="closeLoveApologyOverlay()"
-              class="w-full min-h-[54px] btn-3d btn-3d-crimson py-3.5 rounded-2xl font-black text-base tracking-wide shadow-xl"
-            >
-              ❤️ Entra su Meso Shqip →
-            </button>
-          </div>
-        </div>
-      `;
-      el.classList.remove('hidden');
-    }
-
-    function closeLoveApologyOverlay() {
-      const el = document.getElementById('love-apology-overlay');
-      if (el) el.classList.add('hidden');
-    }
-
     function isRunningStandalone() {
       return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     }
@@ -3440,7 +3267,6 @@
     generateAppIconsAndManifest();
     renderApp();
     showHomeGuideIfNeeded();
-    openLoveApologyOverlay();
   </script>
 
   <!-- AUDIO MANIFEST JSON (COMPATIBILE CON GITHUB ACTION ANILA & ILIR) -->
