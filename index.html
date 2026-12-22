@@ -294,7 +294,7 @@
         <div id="desktop-logo-slot" class="w-11 h-11 shrink-0 rounded-2xl overflow-hidden shadow-md"></div>
         <div>
           <h1 class="font-black text-xl tracking-tight leading-none">Meso Shqip</h1>
-          <p class="text-[11px] font-bold uppercase tracking-wider text-crimson mt-1">Albanese Pro</p>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-crimson mt-1">Albanese Pro · <span id="desk-version">v1.0.0</span></p>
         </div>
       </div>
 
@@ -310,8 +310,9 @@
         </button>
         <button type="button" onclick="openResetModal()" class="w-full min-h-[36px] text-[11px] font-semibold text-[var(--text-muted)] hover:text-crimson py-1 transition">
           Resetta progressi
-        </button>
-      </div>
+    <!-- BOTTOM NAVIGATION MOBILE FISSA IN BASSO (6 TAB CON AREA TOCCO AMPIA) -->
+    <nav id="mobile-nav" aria-label="Navigazione principale" class="lg:hidden shrink-0 card-surface border-b-0 border-x-0 z-30 px-1 pt-1.5 bottom-nav-safe grid grid-cols-6 gap-0.5 shadow-2xl"></nav>
+  </div>
     </aside>
 
     <!-- TOP BAR MOBILE / TABLET FISSA IN ALTO (SAFE-AREA COMPATIBILE) -->
@@ -378,6 +379,8 @@
 
   <!-- MAIN APPLICATION SCRIPT -->
   <script>
+    const APP_VERSION = '1.0.0';
+
     /* =========================================================================
        1. LOGO AQUILA A DUE TESTE (STILE DUOLINGO) & ICONE PWA DINAMICHE
        ========================================================================= */
@@ -838,6 +841,201 @@
     ];
 
     /* =========================================================================
+       2B. DATI GRAMMATICA ALBANESE (6 SCHEDE + MINI QUIZ INTERATTIVO)
+       ========================================================================= */
+    const GRAMMAR_TOPICS = [
+      {
+        id: 'essere',
+        icon: '🧩',
+        shortTitle: 'Verbo Essere',
+        title: 'Pronomi & Verbo "Jam" (Essere)',
+        level: 'Base · Fondamentale',
+        summary: 'Il verbo "jam" (essere) è irregolare ed è il mattone principale per presentarsi, indicare dove ci si trova e descrivere persone o cose.',
+        tip: 'In albanese il pronome soggetto (Unë, Ti, Ai...) si può spesso omettere, proprio come in italiano: "Jam nga Italia" = "Sono dall’Italia".',
+        tableHeaders: ['Pronome', 'Albanese', 'Italiano'],
+        rows: [
+          { col1: 'Io', sq: 'Unë jam', it: 'Io sono' },
+          { col1: 'Tu', sq: 'Ti je', it: 'Tu sei' },
+          { col1: 'Lui / Lei', sq: 'Ai / Ajo është', it: 'Lui / Lei è' },
+          { col1: 'Noi', sq: 'Ne jemi', it: 'Noi siamo' },
+          { col1: 'Voi / Lei (formale)', sq: 'Ju jeni', it: 'Voi siete / Lei è' },
+          { col1: 'Loro', sq: 'Ata / Ato janë', it: 'Loro sono' }
+        ],
+        examples: [
+          { sq: 'Unë jam nga Italia.', it: 'Io sono dall’Italia.' },
+          { sq: 'Mirëdita, si jeni sot?', it: 'Buongiorno, come state oggi?' },
+          { sq: 'Tani jam në shtëpi.', it: 'Adesso sono a casa.' }
+        ]
+      },
+      {
+        id: 'avere',
+        icon: '🤲',
+        shortTitle: 'Verbo Avere',
+        title: 'Il Verbo "Kam" (Avere)',
+        level: 'Base · Fondamentale',
+        summary: 'Il verbo "kam" (avere) serve per esprimere possesso, famiglia, età e bisogni quotidiani come "kam nevojë" (ho bisogno).',
+        tip: 'Nota che "Ka" (ha) si usa anche come "c’è / ci sono": "Deti Jon ka ujë të kristaltë" (Il Mar Ionio ha acqua cristallina).',
+        tableHeaders: ['Pronome', 'Albanese', 'Italiano'],
+        rows: [
+          { col1: 'Io', sq: 'Unë kam', it: 'Io ho' },
+          { col1: 'Tu', sq: 'Ti ke', it: 'Tu hai' },
+          { col1: 'Lui / Lei', sq: 'Ai / Ajo ka', it: 'Lui / Lei ha' },
+          { col1: 'Noi', sq: 'Ne kemi', it: 'Noi abbiamo' },
+          { col1: 'Voi / Lei (formale)', sq: 'Ju keni', it: 'Voi avete / Lei ha' },
+          { col1: 'Loro', sq: 'Ata / Ato kanë', it: 'Loro hanno' }
+        ],
+        examples: [
+          { sq: 'Kam një vëlla më të vogël.', it: 'Ho un fratello più piccolo.' },
+          { sq: 'Kam tre ditë pushime.', it: 'Ho tre giorni di vacanza.' },
+          { sq: 'Sot kam shumë punë.', it: 'Oggi ho molto lavoro.' }
+        ]
+      },
+      {
+        id: 'articoli',
+        icon: '📌',
+        shortTitle: 'Articoli (-a/-i/-u)',
+        title: 'Articolo Determinativo alla Fine!',
+        level: 'Regola Chiave',
+        summary: 'A differenza dell’italiano ("il pane", "la casa"), in albanese l’articolo determinativo si attacca direttamente alla FINE del sostantivo come suffisso.',
+        tip: 'Femminili: spesso aggiungono -a o sostituiscono la -ë finale con -a (Bukë → Buka). Maschili: aggiungono -i oppure -u dopo k, g, h (Mik → Miku, Det → Deti).',
+        tableHeaders: ['Indeterminativo', 'Determinativo (Il/La)', 'Significato'],
+        rows: [
+          { col1: 'Bukë (f.)', sq: 'Buka', it: 'Il pane' },
+          { col1: 'Nënë (f.)', sq: 'Nëna', it: 'La madre' },
+          { col1: 'Motër (f.)', sq: 'Motra', it: 'La sorella' },
+          { col1: 'Det (m.)', sq: 'Deti', it: 'Il mare' },
+          { col1: 'Plazh (m.)', sq: 'Plazhi', it: 'La spiaggia' },
+          { col1: 'Shok / Mik (m.)', sq: 'Shoku / Miku', it: 'L’amico' }
+        ],
+        examples: [
+          { sq: 'Buka është e ngrohtë.', it: 'Il pane è caldo.' },
+          { sq: 'Hoteli është majtas.', it: 'L’hotel è a sinistra.' },
+          { sq: 'Familja ime jeton në Tiranë.', it: 'La mia famiglia vive a Tirana.' }
+        ]
+      },
+      {
+        id: 'negazione',
+        icon: '❓',
+        shortTitle: 'Domande & No',
+        title: 'Negazione ("Nuk") e Domande ("A")',
+        level: 'Base · Conversazione',
+        summary: 'Formare frasi negative o domande in albanese è semplicissimo e molto regolare.',
+        tip: 'Per negare basta mettere "nuk" (oppure "s’" nel parlato) subito PRIMA del verbo. Per fare una domanda chiusa (sì/no) si mette la particella "A" all’inizio.',
+        tableHeaders: ['Struttura', 'Formula / Esempio', 'Italiano'],
+        rows: [
+          { col1: 'Negazione', sq: 'Nuk + verbo', it: 'Non + verbo' },
+          { col1: 'Domanda Sì/No', sq: 'A + verbo...?', it: 'Domanda diretta' },
+          { col1: 'Dove?', sq: 'Ku është...?', it: 'Dov’è...?' },
+          { col1: 'Quanto?', sq: 'Sa kushton?', it: 'Quanto costa?' },
+          { col1: 'Come?', sq: 'Si quheni?', it: 'Come si chiama?' },
+          { col1: 'Cosa?', sq: 'Çfarë po bën?', it: 'Cosa stai facendo?' }
+        ],
+        examples: [
+          { sq: 'Më falni, nuk kuptoj shqip mirë.', it: 'Mi scusi, non capisco bene l’albanese.' },
+          { sq: 'A pimë një kafe bashkë?', it: 'Beviamo un caffè insieme?' },
+          { sq: 'A është larg nga këtu?', it: 'È lontano da qui?' }
+        ]
+      },
+      {
+        id: 'aggettivi',
+        icon: '✨',
+        shortTitle: 'Aggettivi (i / e)',
+        title: 'Genere e Aggettivi Articolati',
+        level: 'Intermedio Base',
+        summary: 'Molti aggettivi albanesi sono preceduti da una piccola particella ("i" per il maschile, "e" per il femminile, "të" al plurale o dopo certi casi).',
+        tip: 'L’aggettivo si mette quasi sempre DOPO il nome, come in italiano: "vend i bukur" (paese bello), "birrë e ftohtë" (birra fredda).',
+        tableHeaders: ['Maschile (i)', 'Femminile (e)', 'Italiano'],
+        rows: [
+          { col1: 'i bukur', sq: 'e bukur', it: 'bello / bella' },
+          { col1: 'i madh', sq: 'e madhe', it: 'grande' },
+          { col1: 'i vogël', sq: 'e vogël', it: 'piccolo / piccola' },
+          { col1: 'i mirë', sq: 'e mirë', it: 'buono / buona' },
+          { col1: 'i freskët', sq: 'e freskët', it: 'fresco / fresca' },
+          { col1: 'i ftohtë', sq: 'e ftohtë', it: 'freddo / fredda' }
+        ],
+        examples: [
+          { sq: 'Shqipëria është vend shumë i bukur.', it: 'L’Albania è un paese molto bello.' },
+          { sq: 'Birra është shumë e ftohtë.', it: 'La birra è molto fredda.' },
+          { sq: 'Një fshat i vogël në mal.', it: 'Un piccolo villaggio in montagna.' }
+        ]
+      },
+      {
+        id: 'preposizioni',
+        icon: '🧭',
+        shortTitle: 'Preposizioni',
+        title: 'Le 6 Preposizioni Essenziali',
+        level: 'Viaggi & Pratica',
+        summary: 'Con appena sei preposizioni puoi indicare luoghi, provenienza, compagnia e ordinazioni al bar o al ristorante.',
+        tip: 'Ricorda la coppia utilissima al bar: "me" (con) e "pa" (senza) — es. "me gaz apo pa gaz?" (frizzante o naturale?).',
+        tableHeaders: ['Preposizione', 'Esempio rapido', 'Italiano'],
+        rows: [
+          { col1: 'në (in / a)', sq: 'në shtëpi', it: 'a casa / in casa' },
+          { col1: 'nga (da)', sq: 'nga Italia', it: 'dall’Italia' },
+          { col1: 'me (con)', sq: 'me djathë', it: 'con formaggio' },
+          { col1: 'pa (senza)', sq: 'pa gaz', it: 'senza gas (naturale)' },
+          { col1: 'për (per)', sq: 'për në Durrës', it: 'per Durazzo' },
+          { col1: 'te (da / presso)', sq: 'te sheshi', it: 'alla piazza / presso' }
+        ],
+        examples: [
+          { sq: 'Ujë me gaz apo pa gaz?', it: 'Acqua frizzante o naturale?' },
+          { sq: 'Një biletë për në Durrës.', it: 'Un biglietto per Durazzo.' },
+          { sq: 'Kthehuni djathtas te sheshi.', it: 'Girate a destra alla piazza.' }
+        ]
+      }
+    ];
+
+    const GRAMMAR_QUIZ = [
+      {
+        prompt: 'Completa la frase: "Unë ___ nga Italia." (Io sono dall’Italia)',
+        options: ['jam', 'je', 'është', 'jemi'],
+        ans: 0,
+        explain: '"Unë jam" è la 1ª persona singolare del verbo essere (io sono).'
+      },
+      {
+        prompt: 'Dove si posiziona l’articolo determinativo ("il / la") in albanese?',
+        options: ['Prima del nome', 'Alla fine del nome come suffisso', 'Dopo il verbo', 'Non esiste'],
+        ans: 1,
+        explain: 'In albanese l’articolo determinativo è suffissato alla fine del sostantivo (es. Bukë → Buka, Det → Deti).'
+      },
+      {
+        prompt: 'Qual è la forma corretta per dire "Io non capisco"?',
+        options: ['Jo kuptoj', 'Nuk kuptoj', 'A kuptoj', 'Pa kuptoj'],
+        ans: 1,
+        explain: 'Per negare un verbo si usa sempre "nuk" prima del verbo: "Nuk kuptoj".'
+      },
+      {
+        prompt: 'Quale particella introduce spesso una domanda Sì/No in albanese?',
+        options: ['A', 'Me', 'Nga', 'Te'],
+        ans: 0,
+        explain: 'La particella "A" apre le domande chiuse: "A është larg nga këtu?" (È lontano da qui?).'
+      },
+      {
+        prompt: 'Completa: "Birra është shumë ___ ftohtë." (La birra è molto fredda - femminile)',
+        options: ['i', 'e', 'pa', 'nga'],
+        ans: 1,
+        explain: '"Birra" è femminile singolare, quindi l’aggettivo prende l’articolo prepositivo "e": "e ftohtë".'
+      },
+      {
+        prompt: 'Come si dice "senza gas" (acqua naturale)?',
+        options: ['me gaz', 'në gaz', 'pa gaz', 'për gaz'],
+        ans: 2,
+        explain: '"Pa" significa "senza" e "me" significa "con".'
+      },
+      {
+        prompt: 'Qual è la 3ª persona singolare del verbo avere ("Lui / Lei ha")?',
+        options: ['kam', 'ke', 'ka', 'kemi'],
+        ans: 2,
+        explain: 'Coniugazione di "kam": unë kam, ti ke, ai/ajo ka, ne kemi, ju keni, ata/ato kanë.'
+      },
+      {
+        prompt: 'Qual è la forma determinativa di "Bukë" (pane → il pane)?',
+        options: ['Buki', 'Buka', 'Buku', 'Bukën'],
+        ans: 1,
+        explain: 'I nomi femminili che finiscono in -ë prendono -a al determinativo: Bukë → Buka.'
+      }
+    ];
+
+    /* =========================================================================
        3. STATO PERSISTENTE & STORICO NAVIGAZIONE ("INDIETRO" SU OGNI PAGINA)
        ========================================================================= */
     const STORAGE_KEY = 'meso_shqip_pro_v2';
@@ -868,6 +1066,10 @@
     let alphaQuizIdx = 0;
     let alphaQuizScore = 0;
     let alphaQuizAnswered = null;
+    let grammarTopicId = 'essere';
+    let grammarQuizIdx = 0;
+    let grammarQuizScore = 0;
+    let grammarQuizAnswered = null;
     let deferredInstallPrompt = null;
     let homeGuideTab = /android/i.test(navigator.userAgent) ? 'android' : 'ios';
     let modalInstallTab = homeGuideTab;
@@ -926,6 +1128,7 @@
     const TAB_LABELS = {
       path: 'Percorso',
       alphabet: 'Alfabeto',
+      grammar: 'Grammatica',
       vocab: 'Vocabolario',
       dialogues: 'Dialoghi',
       practice: 'Pratica'
@@ -1036,7 +1239,7 @@
           </svg>
           <span>${backLabel}</span>
         </button>
-        <span class="text-[12px] font-medium tracking-[0.01em] text-[var(--text-muted)] truncate">Developed by Endris</span>
+        <span class="text-[11px] sm:text-[12px] font-semibold tracking-[0.01em] text-[var(--text-muted)] truncate">Developed by Endris · <span class="text-crimson font-extrabold">v${APP_VERSION}</span></span>
       `;
     }
 
@@ -1917,7 +2120,7 @@
             <button type="button" onclick="closeMobileSheet()" class="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl subtle-surface text-xs font-extrabold">
               ← Indietro
             </button>
-            <span class="text-xs font-black uppercase tracking-wider text-crimson">Audio & Impostazioni</span>
+            <span class="text-xs font-black uppercase tracking-wider text-crimson">Audio & Impostazioni · v${APP_VERSION}</span>
           </div>
 
           <div>
@@ -1989,12 +2192,16 @@
       const deskTheme = document.getElementById('desk-theme-label');
       if (deskTheme) deskTheme.textContent = state.theme === 'dark' ? '🌙 Tema Scuro' : '☀️ Tema Chiaro';
 
+      const deskVer = document.getElementById('desk-version');
+      if (deskVer) deskVer.textContent = `v${APP_VERSION}`;
+
       const navItems = [
-        { id: 'path', icon: '🗺️', label: 'Percorso' },
-        { id: 'alphabet', icon: '🔤', label: 'Alfabeto' },
-        { id: 'vocab', icon: '📖', label: 'Vocabolario' },
-        { id: 'dialogues', icon: '💬', label: 'Dialoghi' },
-        { id: 'practice', icon: '🎯', label: 'Pratica' }
+        { id: 'path', icon: '🗺️', label: 'Percorso', shortLabel: 'Percorso' },
+        { id: 'alphabet', icon: '🔤', label: 'Alfabeto', shortLabel: 'Alfabeto' },
+        { id: 'grammar', icon: '📐', label: 'Grammatica', shortLabel: 'Gramm.' },
+        { id: 'vocab', icon: '📖', label: 'Vocabolario', shortLabel: 'Vocab.' },
+        { id: 'dialogues', icon: '💬', label: 'Dialoghi', shortLabel: 'Dialoghi' },
+        { id: 'practice', icon: '🎯', label: 'Pratica', shortLabel: 'Pratica' }
       ];
 
       const dNav = document.getElementById('desktop-nav');
@@ -2015,9 +2222,9 @@
         mNav.innerHTML = navItems.map(it => {
           const active = activeTab === it.id;
           return `
-            <button type="button" onclick="setTab('${it.id}')" class="min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-2xl transition ${active ? 'bg-crimson/15 text-crimson' : 'text-[var(--text-muted)]'}">
-              <span class="text-lg leading-none">${it.icon}</span>
-              <span class="text-[11px] font-extrabold leading-tight">${it.label}</span>
+            <button type="button" onclick="setTab('${it.id}')" class="min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-2xl transition ${active ? 'bg-crimson/15 text-crimson' : 'text-[var(--text-muted)]'}">
+              <span class="text-base leading-none">${it.icon}</span>
+              <span class="text-[10px] font-extrabold leading-tight truncate max-w-full">${it.shortLabel}</span>
             </button>
           `;
         }).join('');
@@ -3243,6 +3450,167 @@
     }
 
     /* =========================================================================
+       15B. VISTA 6: GRAMMATICA ALBANESE INTERATTIVA (SCHEDE + TABELLE + QUIZ)
+       ========================================================================= */
+    function setGrammarTopic(id) {
+      grammarTopicId = id;
+      renderApp();
+    }
+
+    function answerGrammarQuiz(idx) {
+      if (grammarQuizAnswered !== null) return;
+      const q = GRAMMAR_QUIZ[grammarQuizIdx % GRAMMAR_QUIZ.length];
+      grammarQuizAnswered = idx;
+      if (idx === q.ans) {
+        grammarQuizScore++;
+        state.xp += 5;
+        saveState();
+        playSfx('correct');
+      } else {
+        playSfx('wrong');
+      }
+      renderApp();
+    }
+
+    function nextGrammarQuiz() {
+      grammarQuizIdx = (grammarQuizIdx + 1) % GRAMMAR_QUIZ.length;
+      grammarQuizAnswered = null;
+      renderApp();
+    }
+
+    function renderGrammar() {
+      const topic = GRAMMAR_TOPICS.find(t => t.id === grammarTopicId) || GRAMMAR_TOPICS[0];
+      const q = GRAMMAR_QUIZ[grammarQuizIdx % GRAMMAR_QUIZ.length];
+
+      return `
+        <div class="max-w-2xl mx-auto space-y-5 fade-in">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight">Grammatica Albanese</h1>
+            <p class="text-xs sm:text-sm text-[var(--text-muted)] mt-1">Regole essenziali spiegate in modo semplice, tabelle con audio e quiz di verifica</p>
+          </div>
+
+          <!-- Selettore Argomenti (Chip Scorrevoli) -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${GRAMMAR_TOPICS.map(t => {
+              const active = t.id === topic.id;
+              return `
+                <button
+                  type="button"
+                  onclick="setGrammarTopic('${t.id}')"
+                  class="min-h-[40px] shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-extrabold transition ${active ? 'bg-crimson text-white shadow-sm' : 'subtle-surface hover:border-crimson/50'}"
+                >
+                  <span>${t.icon}</span>
+                  <span>${t.shortTitle}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Scheda Argomento Selezionato -->
+          <section class="card-surface rounded-3xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="text-[11px] font-black uppercase tracking-wider text-crimson">${topic.level}</span>
+                <h2 class="text-xl sm:text-2xl font-black mt-0.5">${topic.icon} ${topic.title}</h2>
+              </div>
+            </div>
+
+            <p class="text-xs sm:text-sm leading-relaxed text-[var(--text-main)]">${topic.summary}</p>
+
+            <!-- Trucco rapido -->
+            <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs sm:text-sm leading-relaxed">
+              <span class="font-black text-amber-500">💡 Consiglio:</span> ${topic.tip}
+            </div>
+
+            <!-- Tabella Grammatica con Audio -->
+            <div class="rounded-2xl overflow-hidden border border-[var(--border-main)]">
+              <div class="grid grid-cols-12 gap-2 px-3 py-2.5 subtle-surface border-0 border-b border-[var(--border-main)] text-[10px] sm:text-xs font-black uppercase tracking-wider text-[var(--text-muted)]">
+                <div class="col-span-4">${topic.tableHeaders[0]}</div>
+                <div class="col-span-4">${topic.tableHeaders[1]}</div>
+                <div class="col-span-4">${topic.tableHeaders[2]}</div>
+              </div>
+              <div class="divide-y divide-[var(--border-main)]">
+                ${topic.rows.map(r => {
+                  const safeSq = r.sq.replace(/'/g, "\\'");
+                  return `
+                    <div class="grid grid-cols-12 gap-2 px-3 py-2.5 items-center text-xs sm:text-sm">
+                      <div class="col-span-4 font-semibold text-[var(--text-muted)]">${r.col1}</div>
+                      <div class="col-span-4 font-black text-[var(--text-main)] flex items-center gap-1.5">
+                        <button type="button" onclick="speakAlbanian('${safeSq}', { btn: this })" class="min-h-[30px] min-w-[30px] shrink-0 rounded-lg subtle-surface inline-flex items-center justify-center text-[11px] hover:border-crimson transition" aria-label="Ascolta ${r.sq}">🔊</button>
+                        <span class="break-words">${r.sq}</span>
+                      </div>
+                      <div class="col-span-4 text-[var(--text-muted)]">${r.it}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Esempi Reali con Audio HD -->
+            <div class="space-y-2">
+              <h3 class="text-xs font-black uppercase tracking-wider text-[var(--text-muted)]">Esempi in Frase</h3>
+              ${topic.examples.map(ex => {
+                const safeEx = ex.sq.replace(/'/g, "\\'");
+                return `
+                  <div class="p-3 rounded-2xl subtle-surface flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="font-extrabold text-sm">${ex.sq}</div>
+                      <div class="text-xs text-[var(--text-muted)] mt-0.5">${ex.it}</div>
+                    </div>
+                    <button type="button" onclick="speakAlbanian('${safeEx}', { btn: this })" class="min-h-[42px] min-w-[42px] shrink-0 rounded-xl card-surface flex items-center justify-center text-sm hover:border-crimson transition" aria-label="Ascolta frase">
+                      🔊
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Mini Quiz di Grammatica -->
+          <section class="card-surface rounded-3xl p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-black uppercase tracking-wider text-crimson">🎯 Verifica Grammatica · +5 XP a risposta</span>
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full subtle-surface">Punti: ${grammarQuizScore}</span>
+            </div>
+
+            <p class="font-black text-sm sm:text-base leading-snug">${grammarQuizIdx + 1}/${GRAMMAR_QUIZ.length} · ${q.prompt}</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${q.options.map((opt, idx) => {
+                let cls = 'subtle-surface hover:border-crimson';
+                if (grammarQuizAnswered !== null) {
+                  if (idx === q.ans) cls = 'border-emerald-500 bg-emerald-500/15 text-emerald-500';
+                  else if (idx === grammarQuizAnswered) cls = 'border-rose-500 bg-rose-500/15 text-rose-500';
+                }
+                return `
+                  <button
+                    type="button"
+                    onclick="answerGrammarQuiz(${idx})"
+                    ${grammarQuizAnswered !== null ? 'disabled' : ''}
+                    class="min-h-[46px] text-left px-3.5 py-2.5 rounded-xl border-2 text-xs sm:text-sm font-extrabold transition ${cls}"
+                  >
+                    ${opt}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${grammarQuizAnswered !== null ? `
+              <div class="p-3 rounded-2xl ${grammarQuizAnswered === q.ans ? 'bg-emerald-500/15 border border-emerald-500/30' : 'bg-rose-500/15 border border-rose-500/30'} space-y-2.5">
+                <div class="text-xs sm:text-sm font-bold leading-relaxed">
+                  <strong>${grammarQuizAnswered === q.ans ? '✅ Esatto!' : '❌ Quasi!'}</strong> ${q.explain}
+                </div>
+                <button type="button" onclick="nextGrammarQuiz()" class="w-full min-h-[44px] btn-3d btn-3d-crimson py-2.5 rounded-xl text-xs sm:text-sm font-black">
+                  Prossima domanda →
+                </button>
+              </div>
+            ` : ''}
+          </section>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
        16. RENDER PRINCIPALE & MANIFEST JSON PER GITHUB ACTION AUDIO
        ========================================================================= */
     function renderApp() {
@@ -3251,6 +3619,7 @@
       if (!main) return;
       if (activeTab === 'path') main.innerHTML = renderPath();
       else if (activeTab === 'alphabet') main.innerHTML = renderAlphabet();
+      else if (activeTab === 'grammar') main.innerHTML = renderGrammar();
       else if (activeTab === 'vocab') main.innerHTML = renderVocab();
       else if (activeTab === 'dialogues') main.innerHTML = renderDialogues();
       else if (activeTab === 'practice') main.innerHTML = renderPractice();
@@ -3262,11 +3631,19 @@
       }
     });
 
-    // Init
-    applyTheme();
-    generateAppIconsAndManifest();
-    renderApp();
-    showHomeGuideIfNeeded();
+    // Init protetto contro eventuali errori di rendering
+    try {
+      applyTheme();
+      generateAppIconsAndManifest();
+      renderApp();
+      showHomeGuideIfNeeded();
+    } catch (err) {
+      console.error('Meso Shqip Init Error:', err);
+      const mainEl = document.getElementById('app-main');
+      if (mainEl) {
+        mainEl.innerHTML = `<div class="p-6 card-surface rounded-2xl text-sm font-bold text-rose-500">Errore di caricamento: ${String(err.message || err)}</div>`;
+      }
+    }
   </script>
 
   <!-- AUDIO MANIFEST JSON (COMPATIBILE CON GITHUB ACTION ANILA & ILIR) -->
