@@ -282,6 +282,16 @@
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.32); border-radius: 9999px; }
+
+    /* Fix schermo nero: garantisce che overlay/modali con .hidden non vengano mai sovrascritti da .flex di Tailwind CDN */
+    #home-guide-overlay.hidden,
+    #lesson-player.hidden,
+    #modal-backdrop.hidden,
+    #mobile-sheet-backdrop.hidden,
+    #mobile-sheet.hidden,
+    #toast-box.hidden {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
@@ -378,7 +388,7 @@
 
   <!-- MAIN APPLICATION SCRIPT -->
   <script>
-    const APP_VERSION = '1.0.0';
+    const APP_VERSION = '1.1.0';
 
     /* =========================================================================
        1. LOGO AQUILA A DUE TESTE (STILE DUOLINGO) & ICONE PWA DINAMICHE
@@ -647,7 +657,143 @@
       { id: 'v61', cat: 'Frasi Utili', sq: 'I vogël / E vogël', it: 'Piccolo / Piccola', pron: 'i vò-gël', exSq: 'Një fshat i vogël në mal.', exIt: 'Un piccolo villaggio in montagna.' },
       { id: 'v62', cat: 'Frasi Utili', sq: 'Shtëpi', it: 'Casa', pron: 'shtë-pì', exSq: 'Mirë se erdhët në shtëpinë tonë!', exIt: 'Benvenuti a casa nostra!' },
       { id: 'v63', cat: 'Frasi Utili', sq: 'Punë', it: 'Lavoro', pron: 'pun', exSq: 'Sot kam shumë punë.', exIt: 'Oggi ho molto lavoro.' },
-      { id: 'v64', cat: 'Frasi Utili', sq: 'Dashuri', it: 'Amore', pron: 'da-shu-rì', exSq: 'Me shumë dashuri.', exIt: 'Con tanto amore.' }
+      { id: 'v64', cat: 'Frasi Utili', sq: 'Dashuri', it: 'Amore', pron: 'da-shu-rì', exSq: 'Me shumë dashuri.', exIt: 'Con tanto amore.' },
+
+      // Shopping e Soldi (Unità 7)
+      { id: 'v65', cat: 'Shopping e Soldi', sq: 'Njëzet', it: 'Venti (20)', pron: 'gnië-zèt', exSq: 'Kushton njëzet euro.', exIt: 'Costa venti euro.' },
+      { id: 'v66', cat: 'Shopping e Soldi', sq: 'Pesëdhjetë', it: 'Cinquanta (50)', pron: 'pes-dhiè-të', exSq: 'Kam pesëdhjetë euro me vete.', exIt: 'Ho cinquanta euro con me.' },
+      { id: 'v67', cat: 'Shopping e Soldi', sq: 'Njëqind', it: 'Cento (100)', pron: 'gnië-chìnd', exSq: 'Një kafe kushton njëqind lekë.', exIt: 'Un caffè costa cento lek.' },
+      { id: 'v68', cat: 'Shopping e Soldi', sq: 'Një mijë', it: 'Mille (1.000)', pron: 'gnië mì-ië', exSq: 'Kjo bluzë kushton një mijë lekë.', exIt: 'Questa maglia costa mille lek.' },
+      { id: 'v69', cat: 'Shopping e Soldi', sq: 'Lekë', it: 'Lek (valuta albanese)', pron: 'lek', exSq: 'Sa kushton në lekë?', exIt: 'Quanto costa in lek?' },
+      { id: 'v70', cat: 'Shopping e Soldi', sq: 'Kartë', it: 'Carta (di pagamento)', pron: 'kart', exSq: 'A pranoni pagesë me kartë?', exIt: 'Accettate pagamenti con carta?' },
+      { id: 'v71', cat: 'Shopping e Soldi', sq: 'Para në dorë', it: 'Contanti', pron: 'pa-rà në dor', exSq: 'Dua të paguaj me para në dorë.', exIt: 'Voglio pagare in contanti.' },
+      { id: 'v72', cat: 'Shopping e Soldi', sq: 'I kuq / E kuqe', it: 'Rosso / Rossa', pron: 'i kuch / e kù-cie', exSq: 'Më pëlqen kjo bluzë e kuqe.', exIt: 'Mi piace questa maglia rossa.' },
+      { id: 'v73', cat: 'Shopping e Soldi', sq: 'I zi / E zezë', it: 'Nero / Nera', pron: 'i zi / e zez', exSq: 'Dua këpucë të zeza.', exIt: 'Voglio delle scarpe nere.' },
+      { id: 'v74', cat: 'Shopping e Soldi', sq: 'I bardhë / E bardhë', it: 'Bianco / Bianca', pron: 'i bardh / e bardh', exSq: 'Një këmishë e bardhë, ju lutem.', exIt: 'Una camicia bianca, per favore.' },
+      { id: 'v75', cat: 'Shopping e Soldi', sq: 'Bluzë', it: 'Maglia / Maglietta', pron: 'bluz', exSq: 'Sa kushton kjo bluzë?', exIt: 'Quanto costa questa maglia?' },
+      { id: 'v76', cat: 'Shopping e Soldi', sq: 'Këpucë', it: 'Scarpe', pron: 'kë-pùts', exSq: 'Këto këpucë janë shumë komode.', exIt: 'Queste scarpe sono molto comode.' },
+      { id: 'v77', cat: 'Shopping e Soldi', sq: 'Masë', it: 'Taglia / Misura', pron: 'mas', exSq: 'A keni masë më të madhe?', exIt: 'Avete una taglia più grande?' },
+      { id: 'v78', cat: 'Shopping e Soldi', sq: 'A mund ta provoj?', it: 'Posso provarlo?', pron: 'a mund ta pro-vòi', exSq: 'Më falni, a mund ta provoj këtë?', exIt: 'Mi scusi, posso provare questo?' },
+      { id: 'v79', cat: 'Shopping e Soldi', sq: 'Shumë shtrenjtë', it: 'Molto caro', pron: 'shum shtrèint', exSq: 'Kjo është pak shumë shtrenjtë.', exIt: 'Questo è un po’ troppo caro.' },
+      { id: 'v80', cat: 'Shopping e Soldi', sq: 'Më lirë', it: 'Più economico', pron: 'më lir', exSq: 'A keni diçka më lirë?', exIt: 'Avete qualcosa di più economico?' },
+      { id: 'v81', cat: 'Shopping e Soldi', sq: 'Qese', it: 'Busta / Sacchetto', pron: 'chiè-se', exSq: 'A mund të marr një qese, ju lutem?', exIt: 'Posso prendere una busta, per favore?' },
+
+      // Giorni e Meteo (Unità 8)
+      { id: 'v82', cat: 'Giorni e Meteo', sq: 'E hënë', it: 'Lunedì', pron: 'e hën', exSq: 'Të hënën filloj punën herët.', exIt: 'Lunedì inizio il lavoro presto.' },
+      { id: 'v83', cat: 'Giorni e Meteo', sq: 'E martë', it: 'Martedì', pron: 'e mart', exSq: 'E martë është ditë e qetë.', exIt: 'Martedì è una giornata tranquilla.' },
+      { id: 'v84', cat: 'Giorni e Meteo', sq: 'E mërkurë', it: 'Mercoledì', pron: 'e mër-kùr', exSq: 'Shihemi të mërkurën në darkë.', exIt: 'Ci vediamo mercoledì sera.' },
+      { id: 'v85', cat: 'Giorni e Meteo', sq: 'E enjte', it: 'Giovedì', pron: 'e èin-te', exSq: 'Të enjten kam takim në Tiranë.', exIt: 'Giovedì ho un incontro a Tirana.' },
+      { id: 'v86', cat: 'Giorni e Meteo', sq: 'E premte', it: 'Venerdì', pron: 'e prèm-te', exSq: 'E premte është dita ime e preferuar.', exIt: 'Venerdì è il mio giorno preferito.' },
+      { id: 'v87', cat: 'Giorni e Meteo', sq: 'E shtunë', it: 'Sabato', pron: 'e shtun', exSq: 'Të shtunën shkojmë në plazh.', exIt: 'Sabato andiamo in spiaggia.' },
+      { id: 'v88', cat: 'Giorni e Meteo', sq: 'E diel', it: 'Domenica', pron: 'e dièl', exSq: 'Të dielën pushojmë me familjen.', exIt: 'Domenica ci riposiamo con la famiglia.' },
+      { id: 'v89', cat: 'Giorni e Meteo', sq: 'Pranverë', it: 'Primavera', pron: 'pran-vèr', exSq: 'Në pranverë lulet çelin kudo.', exIt: 'In primavera i fiori sbocciano ovunque.' },
+      { id: 'v90', cat: 'Giorni e Meteo', sq: 'Verë (stinë)', it: 'Estate', pron: 'ver', exSq: 'Në verë shkojmë në Sarandë.', exIt: 'In estate andiamo a Saranda.' },
+      { id: 'v91', cat: 'Giorni e Meteo', sq: 'Vjeshtë', it: 'Autunno', pron: 'vièsht', exSq: 'Në vjeshtë koha është e freskët.', exIt: 'In autunno il clima è fresco.' },
+      { id: 'v92', cat: 'Giorni e Meteo', sq: 'Dimër', it: 'Inverno', pron: 'dì-mër', exSq: 'Në dimër bie borë në mal.', exIt: 'In inverno nevica in montagna.' },
+      { id: 'v93', cat: 'Giorni e Meteo', sq: 'Muaj', it: 'Mese', pron: 'mù-ai', exSq: 'Ky muaj kaloi shumë shpejt.', exIt: 'Questo mese è passato molto in fretta.' },
+      { id: 'v94', cat: 'Giorni e Meteo', sq: 'Vit', it: 'Anno', pron: 'vit', exSq: 'Gëzuar Vitin e Ri!', exIt: 'Buon Anno Nuovo!' },
+      { id: 'v95', cat: 'Giorni e Meteo', sq: 'Diell', it: 'Sole', pron: 'dièll', exSq: 'Sot ka shumë diell dhe ngrohtë.', exIt: 'Oggi c’è molto sole e caldo.' },
+      { id: 'v96', cat: 'Giorni e Meteo', sq: 'Shi', it: 'Pioggia', pron: 'shi', exSq: 'Jashtë po bie shi i fortë.', exIt: 'Fuori sta piovendo forte.' },
+      { id: 'v97', cat: 'Giorni e Meteo', sq: 'Borë', it: 'Neve', pron: 'bor', exSq: 'Malet janë të mbuluara me borë.', exIt: 'Le montagne sono coperte di neve.' },
+      { id: 'v98', cat: 'Giorni e Meteo', sq: 'Ftohtë', it: 'Freddo', pron: 'ftoht', exSq: 'Sot në mëngjes është shumë ftohtë.', exIt: 'Stamattina fa molto freddo.' },
+      { id: 'v99', cat: 'Giorni e Meteo', sq: 'Nxehtë', it: 'Caldo', pron: 'ndzèht', exSq: 'Në gusht bën shumë nxehtë.', exIt: 'Ad agosto fa molto caldo.' },
+      { id: 'v100', cat: 'Giorni e Meteo', sq: 'Erë', it: 'Vento', pron: 'er', exSq: 'Sot fryn shumë erë te deti.', exIt: 'Oggi tira molto vento al mare.' },
+
+      // Verbi e Routine (Unità 9)
+      { id: 'v101', cat: 'Verbi e Routine', sq: 'Shkoj', it: 'Andare (io vado)', pron: 'shkòi', exSq: 'Unë shkoj në punë çdo mëngjes.', exIt: 'Io vado al lavoro ogni mattina.' },
+      { id: 'v102', cat: 'Verbi e Routine', sq: 'Vij', it: 'Venire (io vengo)', pron: 'vii', exSq: 'Tani po vij te ti.', exIt: 'Adesso sto venendo da te.' },
+      { id: 'v103', cat: 'Verbi e Routine', sq: 'Bëj', it: 'Fare (io faccio)', pron: 'bëi', exSq: 'Çfarë po bëj unë sot?', exIt: 'Cosa faccio io oggi?' },
+      { id: 'v104', cat: 'Verbi e Routine', sq: 'Dua', it: 'Volere / Amare (io voglio)', pron: 'dù-a', exSq: 'Dua të mësoj shqip shumë mirë.', exIt: 'Voglio imparare molto bene l’albanese.' },
+      { id: 'v105', cat: 'Verbi e Routine', sq: 'Flas', it: 'Parlare (io parlo)', pron: 'flas', exSq: 'Unë flas italisht dhe pak shqip.', exIt: 'Io parlo italiano e un po’ di albanese.' },
+      { id: 'v106', cat: 'Verbi e Routine', sq: 'Ha', it: 'Mangiare (io mangio)', pron: 'ha', exSq: 'Në mëngjes ha bukë me djathë.', exIt: 'A colazione mangio pane con formaggio.' },
+      { id: 'v107', cat: 'Verbi e Routine', sq: 'Pi', it: 'Bere (io bevo)', pron: 'pi', exSq: 'Pi gjithmonë ujë të freskët.', exIt: 'Bevo sempre acqua fresca.' },
+      { id: 'v108', cat: 'Verbi e Routine', sq: 'Fle', it: 'Dormire (io dormo)', pron: 'fle', exSq: 'Në darkë fle herët.', exIt: 'La sera dormo presto.' },
+      { id: 'v109', cat: 'Verbi e Routine', sq: 'Zgjohem herët', it: 'Mi sveglio presto', pron: 'zgiò-hem hè-rët', exSq: 'Çdo ditë zgjohem herët në shtatë.', exIt: 'Ogni giorno mi sveglio presto alle sette.' },
+      { id: 'v110', cat: 'Verbi e Routine', sq: 'Punoj', it: 'Lavorare (io lavoro)', pron: 'pu-nòi', exSq: 'Punoj në zyrë nga e hëna në të premte.', exIt: 'Lavoro in ufficio dal lunedì al venerdì.' },
+      { id: 'v111', cat: 'Verbi e Routine', sq: 'Mësoj', it: 'Imparare / Studiare', pron: 'më-sòi', exSq: 'Mësoj fjalë të reja çdo ditë.', exIt: 'Imparo parole nuove ogni giorno.' },
+      { id: 'v112', cat: 'Verbi e Routine', sq: 'Kthehem në shtëpi', it: 'Torno a casa', pron: 'kthè-hem në shtë-pì', exSq: 'Pas pune kthehem në shtëpi.', exIt: 'Dopo il lavoro torno a casa.' },
+
+      // Hotel e Vacanze (Unità 10)
+      { id: 'v113', cat: 'Hotel e Vacanze', sq: 'Rezervim', it: 'Prenotazione', pron: 're-zer-vìm', exSq: 'Kam një rezervim në emrin tim.', exIt: 'Ho una prenotazione a mio nome.' },
+      { id: 'v114', cat: 'Hotel e Vacanze', sq: 'Dhomë', it: 'Stanza / Camera', pron: 'dhom', exSq: 'Dhoma jonë ka pamje nga deti.', exIt: 'La nostra camera ha vista sul mare.' },
+      { id: 'v115', cat: 'Hotel e Vacanze', sq: 'Çelës', it: 'Chiave', pron: 'ciè-lës', exSq: 'Ku është çelësi i dhomës?', exIt: 'Dov’è la chiave della stanza?' },
+      { id: 'v116', cat: 'Hotel e Vacanze', sq: 'Mëngjesi i përfshirë', it: 'Colazione inclusa', pron: 'mën-giè-si i për-fshìr', exSq: 'A është mëngjesi i përfshirë në çmim?', exIt: 'La colazione è inclusa nel prezzo?' },
+      { id: 'v117', cat: 'Hotel e Vacanze', sq: 'Recepsion', it: 'Reception', pron: 're-tsep-siòn', exSq: 'Recepsioni është i hapur gjithë natën.', exIt: 'La reception è aperta tutta la notte.' },
+      { id: 'v118', cat: 'Hotel e Vacanze', sq: 'Wi-Fi', it: 'Wi-Fi', pron: 'uai-fai', exSq: 'A ka Wi-Fi falas në hotel?', exIt: 'C’è il Wi-Fi gratuito in hotel?' },
+      { id: 'v119', cat: 'Hotel e Vacanze', sq: 'Fjalëkalim', it: 'Password', pron: 'fia-lë-ka-lìm', exSq: 'Cili është fjalëkalimi i internetit?', exIt: 'Qual è la password di internet?' },
+      { id: 'v120', cat: 'Hotel e Vacanze', sq: 'Ajër i kondicionuar', it: 'Aria condizionata', pron: 'à-iër i kon-di-tsio-nù-ar', exSq: 'Dhoma ka ajër të kondicionuar.', exIt: 'La stanza ha l’aria condizionata.' },
+      { id: 'v121', cat: 'Hotel e Vacanze', sq: 'Peshqir', it: 'Asciugamano', pron: 'pesh-chìr', exSq: 'A mund të na sillni dy peshqirë?', exIt: 'Potete portarci due asciugamani?' },
+      { id: 'v122', cat: 'Hotel e Vacanze', sq: 'Nuk punon', it: 'Non funziona', pron: 'nuk pu-nòn', exSq: 'Më falni, televizori nuk punon.', exIt: 'Mi scusi, il televisore non funziona.' },
+      { id: 'v123', cat: 'Hotel e Vacanze', sq: 'Çadër', it: 'Ombrellone / Ombrello', pron: 'cià-dër', exSq: 'Sa kushton një çadër në plazh?', exIt: 'Quanto costa un ombrellone in spiaggia?' },
+      { id: 'v124', cat: 'Hotel e Vacanze', sq: 'Shezlong', it: 'Lettino da spiaggia', pron: 'shez-lòng', exSq: 'Duam një çadër dhe dy shezlongë.', exIt: 'Vogliamo un ombrellone e due lettini.' },
+      { id: 'v125', cat: 'Hotel e Vacanze', sq: 'Mal', it: 'Montagna', pron: 'mal', exSq: 'Ajri në mal është shumë i pastër.', exIt: 'L’aria in montagna è molto pulita.' },
+      { id: 'v126', cat: 'Hotel e Vacanze', sq: 'Liqen', it: 'Lago', pron: 'li-chèn', exSq: 'Liqeni i Ohrit është i mrekullueshëm.', exIt: 'Il lago di Ocrida è meraviglioso.' },
+      { id: 'v127', cat: 'Hotel e Vacanze', sq: 'Foto', it: 'Foto / Fotografia', pron: 'fò-to', exSq: 'A mund të bëjmë një foto bashkë?', exIt: 'Possiamo fare una foto insieme?' },
+
+      // Salute e Corpo (Unità 11)
+      { id: 'v128', cat: 'Salute e Corpo', sq: 'Kokë', it: 'Testa', pron: 'kok', exSq: 'Më dhemb pak koka sot.', exIt: 'Oggi mi fa un po’ male la testa.' },
+      { id: 'v129', cat: 'Salute e Corpo', sq: 'Stomak', it: 'Stomaco', pron: 'sto-màk', exSq: 'Kam dhimbje stomaku pas darkës.', exIt: 'Ho mal di stomaco dopo cena.' },
+      { id: 'v130', cat: 'Salute e Corpo', sq: 'Dorë', it: 'Mano', pron: 'dor', exSq: 'Laji duart para buke.', exIt: 'Lava le mani prima di mangiare.' },
+      { id: 'v131', cat: 'Salute e Corpo', sq: 'Këmbë', it: 'Gamba / Piede', pron: 'këmb', exSq: 'Më dhembin këmbët nga ecja.', exIt: 'Mi fanno male le gambe per la camminata.' },
+      { id: 'v132', cat: 'Salute e Corpo', sq: 'Sy', it: 'Occhio / Occhi', pron: 'sü', exSq: 'Ajo ka sy shumë të bukur.', exIt: 'Lei ha occhi molto belli.' },
+      { id: 'v133', cat: 'Salute e Corpo', sq: 'Dhëmb', it: 'Dente', pron: 'dhëmb', exSq: 'Më dhemb një dhëmb që dje.', exIt: 'Mi fa male un dente da ieri.' },
+      { id: 'v134', cat: 'Salute e Corpo', sq: 'Më dhemb koka', it: 'Ho mal di testa', pron: 'më dhemb kò-ka', exSq: 'Më falni, më dhemb koka shumë.', exIt: 'Mi scusi, ho un forte mal di testa.' },
+      { id: 'v135', cat: 'Salute e Corpo', sq: 'Kam temperaturë', it: 'Ho la febbre', pron: 'kam tem-pe-ra-tùr', exSq: 'Ndihem keq dhe kam temperaturë.', exIt: 'Mi sento male e ho la febbre.' },
+      { id: 'v136', cat: 'Salute e Corpo', sq: 'Jam i lodhur', it: 'Sono stanco', pron: 'iam i lò-dhur', exSq: 'Sot jam shumë i lodhur.', exIt: 'Oggi sono molto stanco.' },
+      { id: 'v137', cat: 'Salute e Corpo', sq: 'Alergji', it: 'Allergia', pron: 'a-ler-gì', exSq: 'Kam alergji nga arrat.', exIt: 'Ho un’allergia alle noci.' },
+      { id: 'v138', cat: 'Salute e Corpo', sq: 'Farmaci', it: 'Farmacia', pron: 'far-ma-tsì', exSq: 'Ku është farmacia më e afërt?', exIt: 'Dov’è la farmacia più vicina?' },
+      { id: 'v139', cat: 'Salute e Corpo', sq: 'Ilaç', it: 'Medicina / Farmaco', pron: 'i-làc', exSq: 'Dua një ilaç për dhimbje koke.', exIt: 'Voglio una medicina per il mal di testa.' },
+      { id: 'v140', cat: 'Salute e Corpo', sq: 'Mjek', it: 'Medico / Dottore', pron: 'mièk', exSq: 'Kam nevojë të shoh një mjek.', exIt: 'Ho bisogno di vedere un medico.' },
+      { id: 'v141', cat: 'Salute e Corpo', sq: 'Spital', it: 'Ospedale', pron: 'spi-tàl', exSq: 'Spitali është dhjetë minuta larg.', exIt: 'L’ospedale è a dieci minuti di distanza.' },
+      { id: 'v142', cat: 'Salute e Corpo', sq: 'Urgjencë', it: 'Emergenza / Pronto soccorso', pron: 'ur-ghiènts', exSq: 'Ju lutem, është urgjencë!', exIt: 'Per favore, è un’emergenza!' },
+
+      // Passato e Futuro (Unità 12)
+      { id: 'v143', cat: 'Passato e Futuro', sq: 'Do të shkoj', it: 'Andrò', pron: 'do të shkòi', exSq: 'Nesër do të shkoj në Vlorë.', exIt: 'Domani andrò a Valona.' },
+      { id: 'v144', cat: 'Passato e Futuro', sq: 'Do të ha', it: 'Mangerò', pron: 'do të ha', exSq: 'Sonte do të ha peshk të freskët.', exIt: 'Stasera mangerò pesce fresco.' },
+      { id: 'v145', cat: 'Passato e Futuro', sq: 'Do të shohim', it: 'Vedremo', pron: 'do të shò-him', exSq: 'Do të shohim qytetin e vjetër.', exIt: 'Vedremo la città vecchia.' },
+      { id: 'v146', cat: 'Passato e Futuro', sq: 'Nesër do të...', it: 'Domani...', pron: 'nè-sër do të', exSq: 'Nesër do të nisemi në mëngjes.', exIt: 'Domani partiremo al mattino.' },
+      { id: 'v147', cat: 'Passato e Futuro', sq: 'Isha', it: 'Ero', pron: 'ì-sha', exSq: 'Dje isha në qendër me miqtë.', exIt: 'Ieri ero in centro con gli amici.' },
+      { id: 'v148', cat: 'Passato e Futuro', sq: 'Kisha', it: 'Avevo', pron: 'kì-sha', exSq: 'Kisha shumë punë javën e kaluar.', exIt: 'Avevo molto lavoro la settimana scorsa.' },
+      { id: 'v149', cat: 'Passato e Futuro', sq: 'Shkova', it: 'Sono andato / Andai', pron: 'shkò-va', exSq: 'Shkova në Durrës me autobus.', exIt: 'Sono andato a Durazzo in autobus.' },
+      { id: 'v150', cat: 'Passato e Futuro', sq: 'Pashë', it: 'Ho visto / Vidi', pron: 'pash', exSq: 'Pashë një film shumë të bukur.', exIt: 'Ho visto un film molto bello.' },
+      { id: 'v151', cat: 'Passato e Futuro', sq: 'Hëngra', it: 'Ho mangiato / Mangiai', pron: 'hën-gra', exSq: 'Hëngra byrek shumë të shijshëm.', exIt: 'Ho mangiato un byrek buonissimo.' },
+      { id: 'v152', cat: 'Passato e Futuro', sq: 'Vitin e kaluar', it: 'L’anno scorso', pron: 'vì-tin e ka-lù-ar', exSq: 'Vitin e kaluar vizitova Shqipërinë.', exIt: 'L’anno scorso ho visitato l’Albania.' },
+      { id: 'v153', cat: 'Passato e Futuro', sq: 'Javën tjetër', it: 'La prossima settimana', pron: 'ià-vën tiè-tër', exSq: 'Javën tjetër do të kthehem në Itali.', exIt: 'La prossima settimana tornerò in Italia.' },
+      { id: 'v154', cat: 'Passato e Futuro', sq: 'Ishte shumë bukur', it: 'È stato bellissimo', pron: 'ìsh-te shum bù-kur', exSq: 'Pushimi në jug ishte shumë bukur.', exIt: 'La vacanza al sud è stata bellissima.' },
+
+      // Modi di Dire (Unità Bonus A)
+      { id: 'v155', cat: 'Modi di Dire', sq: 'Hajde!', it: 'Dai! / Andiamo!', pron: 'hài-de', exSq: 'Hajde, shkojmë për një kafe!', exIt: 'Dai, andiamo a prendere un caffè!' },
+      { id: 'v156', cat: 'Modi di Dire', sq: 'Të bëftë mirë!', it: 'Buon appetito!', pron: 'të bëft mir', exSq: 'Të bëftë mirë dreka!', exIt: 'Buon pranzo / Buon appetito!' },
+      { id: 'v157', cat: 'Modi di Dire', sq: 'Të lumshin duart!', it: 'Complimenti a chi ha cucinato!', pron: 'të lùm-shin dù-art', exSq: 'Të lumshin duart, gjella është perfekte!', exIt: 'Mani d’oro, il piatto è perfetto!' },
+      { id: 'v158', cat: 'Modi di Dire', sq: 'S’ka gjë', it: 'Non fa niente / Figurati', pron: 'ska ghië', exSq: 'S’ka gjë, mos u shqetëso!', exIt: 'Non fa niente, non preoccuparti!' },
+      { id: 'v159', cat: 'Modi di Dire', sq: 'Mos u mërzit', it: 'Non ti preoccupare', pron: 'mos u mër-zìt', exSq: 'Mos u mërzit, do të rregullohet!', exIt: 'Non ti preoccupare, si sistemerà!' },
+      { id: 'v160', cat: 'Modi di Dire', sq: 'Rrofsh!', it: 'Grazie di cuore! (Lunga vita!)', pron: 'rrofsh', exSq: 'Rrofsh shumë për ndihmën!', exIt: 'Grazie di cuore per l’aiuto!' },
+      { id: 'v161', cat: 'Modi di Dire', sq: 'Me gjithë zemër', it: 'Con tutto il cuore', pron: 'me ghith zè-mër', exSq: 'Ju ndihmoj me gjithë zemër.', exIt: 'Vi aiuto con tutto il cuore.' },
+      { id: 'v162', cat: 'Modi di Dire', sq: 'Pa problem', it: 'Nessun problema', pron: 'pa pro-blèm', exSq: 'Pa problem, shihemi nesër!', exIt: 'Nessun problema, ci vediamo domani!' },
+
+      // Hobby e Sport (Unità Bonus B)
+      { id: 'v163', cat: 'Hobby e Sport', sq: 'Muzikë', it: 'Musica', pron: 'mu-zìk', exSq: 'Më pëlqen shumë muzika shqiptare.', exIt: 'Mi piace molto la musica albanese.' },
+      { id: 'v164', cat: 'Hobby e Sport', sq: 'Futboll', it: 'Calcio', pron: 'fut-bòll', exSq: 'A shikon futboll në fundjavë?', exIt: 'Guardi il calcio nel weekend?' },
+      { id: 'v165', cat: 'Hobby e Sport', sq: 'Kinema', it: 'Cinema', pron: 'ki-ne-mà', exSq: 'Sonte shkojmë në kinema.', exIt: 'Stasera andiamo al cinema.' },
+      { id: 'v166', cat: 'Hobby e Sport', sq: 'Gatuaj', it: 'Cucinare (io cucino)', pron: 'ga-tù-ai', exSq: 'Më pëlqen të gatuaj makarona.', exIt: 'Mi piace cucinare la pasta.' },
+      { id: 'v167', cat: 'Hobby e Sport', sq: 'Palestër', it: 'Palestra', pron: 'pa-lès-tër', exSq: 'Shkoj në palestër tre herë në javë.', exIt: 'Vado in palestra tre volte a settimana.' },
+      { id: 'v168', cat: 'Hobby e Sport', sq: 'Libër', it: 'Libro', pron: 'lì-bër', exSq: 'Po lexoj një libër shumë interesant.', exIt: 'Sto leggendo un libro molto interessante.' },
+      { id: 'v169', cat: 'Hobby e Sport', sq: 'Not', it: 'Nuoto', pron: 'not', exSq: 'Në verë bëj not çdo ditë.', exIt: 'In estate nuoto ogni giorno.' },
+      { id: 'v170', cat: 'Hobby e Sport', sq: 'Udhëtoj', it: 'Viaggiare (io viaggio)', pron: 'u-dhë-tòi', exSq: 'Dua të udhëtoj në gjithë botën.', exIt: 'Voglio viaggiare in tutto il mondo.' },
+      { id: 'v171', cat: 'Hobby e Sport', sq: 'Koha e lirë', it: 'Tempo libero', pron: 'kò-ha e lir', exSq: 'Çfarë bën në kohën e lirë?', exIt: 'Cosa fai nel tempo libero?' },
+      { id: 'v172', cat: 'Hobby e Sport', sq: 'Më pëlqen', it: 'Mi piace', pron: 'më pël-chèn', exSq: 'Më pëlqen shumë ky qytet.', exIt: 'Mi piace molto questa città.' },
+
+      // Lavoro e Tech (Unità Bonus C)
+      { id: 'v173', cat: 'Lavoro e Tech', sq: 'Zyrë', it: 'Ufficio', pron: 'zür', exSq: 'Zyra ime është afër qendrës.', exIt: 'Il mio ufficio è vicino al centro.' },
+      { id: 'v174', cat: 'Lavoro e Tech', sq: 'Kompjuter', it: 'Computer', pron: 'kom-più-ter', exSq: 'Punoj gjithë ditën me kompjuter.', exIt: 'Lavoro tutto il giorno al computer.' },
+      { id: 'v175', cat: 'Lavoro e Tech', sq: 'Telefon', it: 'Telefono', pron: 'te-le-fòn', exSq: 'A mund të përdor telefonin tënd?', exIt: 'Posso usare il tuo telefono?' },
+      { id: 'v176', cat: 'Lavoro e Tech', sq: 'Bateri', it: 'Batteria', pron: 'ba-te-rì', exSq: 'Telefoni im nuk ka më bateri.', exIt: 'Il mio telefono non ha più batteria.' },
+      { id: 'v177', cat: 'Lavoro e Tech', sq: 'Karikues', it: 'Caricabatterie', pron: 'ka-ri-kù-es', exSq: 'A ke një karikues për telefon?', exIt: 'Hai un caricabatterie per il telefono?' },
+      { id: 'v178', cat: 'Lavoro e Tech', sq: 'Internet', it: 'Internet', pron: 'in-ter-nèt', exSq: 'Këtu interneti është shumë i shpejtë.', exIt: 'Qui internet è molto veloce.' },
+      { id: 'v179', cat: 'Lavoro e Tech', sq: 'Mesazh', it: 'Messaggio', pron: 'me-sàzh', exSq: 'Më dërgo një mesazh kur të arrish.', exIt: 'Mandami un messaggio quando arrivi.' },
+      { id: 'v180', cat: 'Lavoro e Tech', sq: 'Takim', it: 'Riunione / Appuntamento', pron: 'ta-kìm', exSq: 'Kam një takim të rëndësishëm sot.', exIt: 'Ho una riunione importante oggi.' },
+      { id: 'v181', cat: 'Lavoro e Tech', sq: 'Koleg', it: 'Collega', pron: 'ko-lèg', exSq: 'Kolegët e mi janë shumë të sjellshëm.', exIt: 'I miei colleghi sono molto gentili.' },
+      { id: 'v182', cat: 'Lavoro e Tech', sq: 'Punoj nga shtëpia', it: 'Lavoro da casa', pron: 'pu-nòi nga shtë-pì-a', exSq: 'Të premten punoj nga shtëpia.', exIt: 'Il venerdì lavoro da casa.' }
     ];
 
     const DIALOGUES = [
@@ -704,6 +850,49 @@
           { speaker: 'anila', sq: 'Urdhëroni! Dëshironi diçka tjetër?', it: 'Ecco a lei! Desidera qualcos’altro?' },
           { speaker: 'ilir', sq: 'Jo, faleminderit. Sa bën gjithsej?', it: 'No, grazie. Quanto fa in tutto?' },
           { speaker: 'anila', sq: 'Dyqind lekë. Ditën e mirë!', it: 'Duecento lek. Buona giornata!' }
+        ]
+      },
+      {
+        id: 'd5',
+        title: 'Shopping in Centro',
+        subtitle: 'Provare vestiti, taglie e pagare con carta',
+        level: 'Livello A1+',
+        lines: [
+          { speaker: 'anila', sq: 'Mirëdita! Si mund t’ju ndihmoj sot?', it: 'Buongiorno! Come posso aiutarla oggi?' },
+          { speaker: 'ilir', sq: 'Mirëdita! Më pëlqen kjo bluzë e kuqe. Sa kushton?', it: 'Buongiorno! Mi piace questa maglia rossa. Quanto costa?' },
+          { speaker: 'anila', sq: 'Kushton dy mijë lekë. A doni ta provoni?', it: 'Costa duemila lek. Vuole provarla?' },
+          { speaker: 'ilir', sq: 'Po, ju lutem. A keni masë më të madhe?', it: 'Sì, per favore. Avete una taglia più grande?' },
+          { speaker: 'anila', sq: 'Patjetër, urdhëroni masën L. Dhomat e provës janë djathtas.', it: 'Certamente, ecco la taglia L. I camerini sono a destra.' },
+          { speaker: 'ilir', sq: 'Më rri shumë mirë! A pranoni pagesë me kartë?', it: 'Mi sta benissimo! Accettate pagamento con carta?' },
+          { speaker: 'anila', sq: 'Po, sigurisht! Ja dhe qesja. Faleminderit!', it: 'Sì, certamente! Ecco anche la busta. Grazie!' }
+        ]
+      },
+      {
+        id: 'd6',
+        title: 'Check-in in Hotel a Saranda',
+        subtitle: 'Prenotazione, chiave della stanza e Wi-Fi',
+        level: 'Livello A2',
+        lines: [
+          { speaker: 'ilir', sq: 'Mirëmbrëma! Kam një rezervim në emrin Ilir.', it: 'Buonasera! Ho una prenotazione a nome Ilir.' },
+          { speaker: 'anila', sq: 'Mirë se vini në Sarandë! Po, dhoma juaj është gati.', it: 'Benvenuto a Saranda! Sì, la sua stanza è pronta.' },
+          { speaker: 'ilir', sq: 'A është mëngjesi i përfshirë në çmim?', it: 'La colazione è inclusa nel prezzo?' },
+          { speaker: 'anila', sq: 'Po, nga ora shtatë deri në dhjetë. Urdhëroni çelësin!', it: 'Sì, dalle sette alle dieci. Ecco la chiave!' },
+          { speaker: 'ilir', sq: 'Faleminderit! Cili është fjalëkalimi i Wi-Fi?', it: 'Grazie! Qual è la password del Wi-Fi?' },
+          { speaker: 'anila', sq: 'Është shkruar në kartën e dhomës. Pushime të mbara!', it: 'È scritta sulla tessera della stanza. Buone vacanze!' }
+        ]
+      },
+      {
+        id: 'd7',
+        title: 'Tra Amici: Modi di Dire',
+        subtitle: 'Albanese parlato con Hajde, Rrofsh e piani futuri',
+        level: 'Livello A2 · Parlato',
+        lines: [
+          { speaker: 'anila', sq: 'Çkemi Ilir! Hajde, pimë një kafe bashkë!', it: 'Ciao Ilir! Dai, beviamo un caffè insieme!' },
+          { speaker: 'ilir', sq: 'Me gjithë zemër! Më fal që u vonova pak.', it: 'Con tutto il cuore! Scusa se sono arrivato un po’ tardi.' },
+          { speaker: 'anila', sq: 'S’ka gjë, mos u mërzit! Si kalove në fundjavë?', it: 'Non fa niente, non preoccuparti! Come hai passato il weekend?' },
+          { speaker: 'ilir', sq: 'Shkova në Vlorë me miqtë. Ishte shumë bukur!', it: 'Sono andato a Valona con gli amici. È stato bellissimo!' },
+          { speaker: 'anila', sq: 'Sa mirë! Javën tjetër do të shkojmë edhe ne në jug.', it: 'Che bello! La prossima settimana andremo anche noi al sud.' },
+          { speaker: 'ilir', sq: 'Rrofsh për kafen, shihemi të shtunën!', it: 'Grazie di cuore per il caffè, ci vediamo sabato!' }
         ]
       }
     ];
@@ -834,13 +1023,207 @@
           { id: 'u6_n1', title: 'Capirsi', icon: '💬', vocabIds: ['v55', 'v56', 'v57', 'v58'] },
           { id: 'u6_n2', title: 'Aggettivi', icon: '✨', vocabIds: ['v59', 'v60', 'v61', 'v33'] },
           { id: 'u6_n3', title: 'In Azione', icon: '🚀', vocabIds: ['v55', 'v56', 'v57', 'v59', 'v64'] },
-          { id: 'u6_n4', title: 'Esame Finale', icon: '👑', vocabIds: ['v01', 'v23', 'v45', 'v55', 'v56', 'v59'] }
+          { id: 'u6_n4', title: 'Esame Livello A1', icon: '👑', vocabIds: ['v01', 'v23', 'v45', 'v55', 'v56', 'v59'] }
+        ]
+      },
+      {
+        id: 'u7',
+        num: 7,
+        title: 'Shopping, Mercato e Soldi',
+        subtitle: 'Numeri grandi, colori, vestiti e pagamenti in Lek o carta',
+        color: 'from-fuchsia-600 to-purple-700',
+        guide: {
+          intro: 'In Albania si paga in Lekë (spesso anche in Euro nelle zone turistiche). Impara a chiedere taglie, colori e provare i vestiti.',
+          phrases: [
+            { sq: 'Sa kushton në lekë?', it: 'Quanto costa in lek?', note: '1 € vale circa 98–100 Lekë' },
+            { sq: 'A pranoni pagesë me kartë?', it: 'Accettate pagamento con carta?', note: 'Utile in negozi e ristoranti' },
+            { sq: 'A mund ta provoj?', it: 'Posso provarlo?', note: 'Per i camerini nei negozi di abbigliamento' },
+            { sq: 'A keni diçka më lirë?', it: 'Avete qualcosa di più economico?', note: 'Per confrontare prezzi o mercati' }
+          ]
+        },
+        nodes: [
+          { id: 'u7_n1', title: 'Numeri & Soldi', icon: '💶', vocabIds: ['v65', 'v66', 'v67', 'v68', 'v69', 'v70', 'v71'] },
+          { id: 'u7_n2', title: 'Colori & Vestiti', icon: '👕', vocabIds: ['v72', 'v73', 'v74', 'v75', 'v76', 'v77'] },
+          { id: 'u7_n3', title: 'In Negozio', icon: '🛍️', vocabIds: ['v78', 'v79', 'v80', 'v81'] },
+          { id: 'u7_n4', title: 'Sfida Unità 7', icon: '🏆', vocabIds: ['v67', 'v70', 'v72', 'v75', 'v78', 'v80'] }
+        ]
+      },
+      {
+        id: 'u8',
+        num: 8,
+        title: 'Giorni, Mesi e Meteo',
+        subtitle: 'Fissare appuntamenti, stagioni e parlare del tempo',
+        color: 'from-yellow-500 to-amber-600',
+        guide: {
+          intro: 'I giorni della settimana in albanese hanno quasi sempre la particella "e" davanti (E hënë = lunedì). Quando dici "di lunedì" diventa "të hënën".',
+          phrases: [
+            { sq: 'E hënë, e martë, e mërkurë', it: 'Lunedì, martedì, mercoledì', note: 'Nota la particella "e" davanti' },
+            { sq: 'Të shtunën shkojmë në plazh.', it: 'Sabato andiamo in spiaggia.', note: 'Të + giorno indica "il/di..."' },
+            { sq: 'Sot ka shumë diell dhe ngrohtë.', it: 'Oggi c’è molto sole e caldo.', note: 'Parlare del meteo' }
+          ]
+        },
+        nodes: [
+          { id: 'u8_n1', title: 'Giorni Settimana', icon: '📆', vocabIds: ['v82', 'v83', 'v84', 'v85', 'v86', 'v87', 'v88'] },
+          { id: 'u8_n2', title: 'Stagioni & Mesi', icon: '🍂', vocabIds: ['v89', 'v90', 'v91', 'v92', 'v93', 'v94'] },
+          { id: 'u8_n3', title: 'Che tempo fa?', icon: '☀️', vocabIds: ['v95', 'v96', 'v97', 'v98', 'v99', 'v100'] },
+          { id: 'u8_n4', title: 'Sfida Unità 8', icon: '🏆', vocabIds: ['v82', 'v87', 'v89', 'v93', 'v96', 'v99'] }
+        ]
+      },
+      {
+        id: 'u9',
+        num: 9,
+        title: 'Routine e Verbi Chiave',
+        subtitle: 'I verbi più usati al presente per raccontare la tua giornata',
+        color: 'from-cyan-600 to-teal-700',
+        guide: {
+          intro: 'In albanese non esiste un infinito classico: i verbi sul dizionario si trovano alla 1ª persona singolare (io): shkoj = vado, flas = parlo, dua = voglio.',
+          phrases: [
+            { sq: 'Dua të mësoj shqip shumë mirë.', it: 'Voglio imparare molto bene l’albanese.', note: 'Dua të + verbo al presente' },
+            { sq: 'Unë shkoj në punë çdo mëngjes.', it: 'Vado al lavoro ogni mattina.', note: 'Verbi in -oj molto regolari' },
+            { sq: 'Pas pune kthehem në shtëpi.', it: 'Dopo il lavoro torno a casa.', note: 'Routine quotidiana' }
+          ]
+        },
+        nodes: [
+          { id: 'u9_n1', title: 'Verbi Essenziali 1', icon: '🚶', vocabIds: ['v101', 'v102', 'v103', 'v104'] },
+          { id: 'u9_n2', title: 'Verbi Essenziali 2', icon: '🗣️', vocabIds: ['v105', 'v106', 'v107', 'v108'] },
+          { id: 'u9_n3', title: 'La mia Giornata', icon: '⏰', vocabIds: ['v109', 'v110', 'v111', 'v112'] },
+          { id: 'u9_n4', title: 'Sfida Unità 9', icon: '🏆', vocabIds: ['v101', 'v104', 'v105', 'v106', 'v109', 'v112'] }
+        ]
+      },
+      {
+        id: 'u10',
+        num: 10,
+        title: 'Hotel e Vacanze',
+        subtitle: 'Gestire prenotazioni, Wi-Fi, spiaggia e montagna in Albania',
+        color: 'from-blue-600 to-indigo-700',
+        guide: {
+          intro: 'Dalla reception di un hotel a Saranda fino ai laghi e alle spiagge: tutto ciò che serve per goderti la vacanza senza intoppi.',
+          phrases: [
+            { sq: 'Kam një rezervim në emrin tim.', it: 'Ho una prenotazione a mio nome.', note: 'Check-in in hotel' },
+            { sq: 'Cili është fjalëkalimi i internetit?', it: 'Qual è la password di internet?', note: 'Chiedere il Wi-Fi' },
+            { sq: 'Duam një çadër dhe dy shezlongë.', it: 'Vogliamo un ombrellone e due lettini.', note: 'In spiaggia sulla Riviera' }
+          ]
+        },
+        nodes: [
+          { id: 'u10_n1', title: 'In Hotel', icon: '🏨', vocabIds: ['v113', 'v114', 'v115', 'v116', 'v117'] },
+          { id: 'u10_n2', title: 'Comfort & Problemi', icon: '📶', vocabIds: ['v118', 'v119', 'v120', 'v121', 'v122'] },
+          { id: 'u10_n3', title: 'Mare & Montagna', icon: '⛱️', vocabIds: ['v123', 'v124', 'v125', 'v126', 'v127'] },
+          { id: 'u10_n4', title: 'Sfida Unità 10', icon: '🏆', vocabIds: ['v113', 'v115', 'v119', 'v122', 'v123', 'v126'] }
+        ]
+      },
+      {
+        id: 'u11',
+        num: 11,
+        title: 'Salute ed Emergenze',
+        subtitle: 'Parti del corpo, farmacia e come spiegare un malessere',
+        color: 'from-red-600 to-rose-700',
+        guide: {
+          intro: 'Per dire "mi fa male..." usa "Më dhemb..." (singolare) seguito dalla parte del corpo articolata, es. "Më dhemb koka" (mi fa male la testa).',
+          phrases: [
+            { sq: 'Më dhemb koka', it: 'Ho mal di testa', note: 'Letteralmente: mi duole la testa' },
+            { sq: 'Ku është farmacia më e afërt?', it: 'Dov’è la farmacia più vicina?', note: 'Emergenze in viaggio' },
+            { sq: 'Dua një ilaç për dhimbje koke.', it: 'Voglio una medicina per il mal di testa.', note: 'Al banco in farmacia' }
+          ]
+        },
+        nodes: [
+          { id: 'u11_n1', title: 'Il Corpo', icon: '🫀', vocabIds: ['v128', 'v129', 'v130', 'v131', 'v132', 'v133'] },
+          { id: 'u11_n2', title: 'Come ti senti?', icon: '🤒', vocabIds: ['v134', 'v135', 'v136', 'v137'] },
+          { id: 'u11_n3', title: 'In Farmacia', icon: '🩺', vocabIds: ['v138', 'v139', 'v140', 'v141', 'v142'] },
+          { id: 'u11_n4', title: 'Sfida Unità 11', icon: '🏆', vocabIds: ['v128', 'v134', 'v135', 'v138', 'v139', 'v140'] }
+        ]
+      },
+      {
+        id: 'u12',
+        num: 12,
+        title: 'Passato e Futuro',
+        subtitle: 'Raccontare cosa hai fatto ieri e pianificare con "do të"',
+        color: 'from-violet-600 to-purple-800',
+        guide: {
+          intro: 'Il futuro in albanese è facilissimo: basta mettere "do të" davanti al verbo al presente! Esempio: shkoj (vado) → do të shkoj (andrò).',
+          phrases: [
+            { sq: 'Nesër do të shkoj në Vlorë.', it: 'Domani andrò a Valona.', note: 'Futuro con "do të"' },
+            { sq: 'Dje isha në qendër me miqtë.', it: 'Ieri ero in centro con gli amici.', note: 'Passato del verbo essere (isha)' },
+            { sq: 'Pushimi në jug ishte shumë bukur.', it: 'La vacanza al sud è stata bellissima.', note: 'Raccontare ricordi' }
+          ]
+        },
+        nodes: [
+          { id: 'u12_n1', title: 'Futuro "do të"', icon: '🔮', vocabIds: ['v143', 'v144', 'v145', 'v146'] },
+          { id: 'u12_n2', title: 'Passato Base', icon: '⏪', vocabIds: ['v147', 'v148', 'v149', 'v150', 'v151'] },
+          { id: 'u12_n3', title: 'Piani & Ricordi', icon: '🗺️', vocabIds: ['v152', 'v153', 'v154', 'v143'] },
+          { id: 'u12_n4', title: 'Esame Livello A2', icon: '👑', vocabIds: ['v143', 'v147', 'v149', 'v151', 'v153', 'v154'] }
+        ]
+      },
+      {
+        id: 'ub1',
+        num: 13,
+        badge: 'BONUS A',
+        title: 'Albanese Parlato & Modi di Dire',
+        subtitle: 'Espressioni autentiche di tutti i giorni: Hajde, Rrofsh, S’ka gjë',
+        color: 'from-rose-700 to-slate-900',
+        guide: {
+          intro: 'Queste espressioni non mancano mai in una vera conversazione albanese e ti fanno subito sentire uno del posto!',
+          phrases: [
+            { sq: 'Hajde, shkojmë për një kafe!', it: 'Dai, andiamo a prendere un caffè!', note: '"Hajde" si usa ovunque per incitare o invitare' },
+            { sq: 'Të lumshin duart!', it: 'Mani d’oro! (Complimenti)', note: 'Il miglior complimento per chi ha cucinato' },
+            { sq: 'S’ka gjë, mos u mërzit!', it: 'Non fa niente, non ti preoccupare!', note: 'Per rassicurare un amico' },
+            { sq: 'Rrofsh shumë!', it: 'Grazie di cuore!', note: 'Letteralmente "che tu possa vivere a lungo"' }
+          ]
+        },
+        nodes: [
+          { id: 'ub1_n1', title: 'Espressioni Vive', icon: '🦅', vocabIds: ['v155', 'v156', 'v157', 'v160'] },
+          { id: 'ub1_n2', title: 'Niente Panico', icon: '😌', vocabIds: ['v158', 'v159', 'v161', 'v162'] },
+          { id: 'ub1_n3', title: 'Nel Parlato', icon: '🔥', vocabIds: ['v155', 'v158', 'v160', 'v162'] },
+          { id: 'ub1_n4', title: 'Sfida Bonus A', icon: '🏆', vocabIds: ['v155', 'v156', 'v157', 'v158', 'v159', 'v160'] }
+        ]
+      },
+      {
+        id: 'ub2',
+        num: 14,
+        badge: 'BONUS B',
+        title: 'Hobby, Sport e Tempo Libero',
+        subtitle: 'Musica, calcio, cinema, palestra e passioni per fare amicizia',
+        color: 'from-lime-600 to-emerald-700',
+        guide: {
+          intro: 'Usa "Më pëlqen..." (Mi piace...) seguito da un nome o da "të + verbo" per raccontare cosa ami fare nel tempo libero.',
+          phrases: [
+            { sq: 'Më pëlqen shumë muzika shqiptare.', it: 'Mi piace molto la musica albanese.', note: 'Esprimere gusti' },
+            { sq: 'Çfarë bën në kohën e lirë?', it: 'Cosa fai nel tempo libero?', note: 'Domanda perfetta per fare amicizia' },
+            { sq: 'Shkoj në palestër tre herë në javë.', it: 'Vado in palestra tre volte a settimana.', note: 'Sport e abitudini' }
+          ]
+        },
+        nodes: [
+          { id: 'ub2_n1', title: 'Cultura & Musica', icon: '🎵', vocabIds: ['v163', 'v165', 'v168', 'v172'] },
+          { id: 'ub2_n2', title: 'Sport & Movimento', icon: '⚽', vocabIds: ['v164', 'v167', 'v169', 'v171'] },
+          { id: 'ub2_n3', title: 'Passioni', icon: '🎨', vocabIds: ['v166', 'v170', 'v171', 'v172'] },
+          { id: 'ub2_n4', title: 'Sfida Bonus B', icon: '🏆', vocabIds: ['v163', 'v164', 'v166', 'v167', 'v170', 'v172'] }
+        ]
+      },
+      {
+        id: 'ub3',
+        num: 15,
+        badge: 'BONUS C',
+        title: 'Lavoro e Tecnologia',
+        subtitle: 'Ufficio, colleghi, smartphone, batteria, internet e messaggi',
+        color: 'from-slate-700 to-sky-800',
+        guide: {
+          intro: 'Molte parole tech sono simili all’italiano o all’inglese (kompjuter, telefon, internet), ma scopri come usarle nelle frasi di lavoro quotidiane.',
+          phrases: [
+            { sq: 'Telefoni im nuk ka më bateri.', it: 'Il mio telefono non ha più batteria.', note: 'Frase salvavita in viaggio' },
+            { sq: 'Më dërgo një mesazh kur të arrish.', it: 'Mandami un messaggio quando arrivi.', note: 'Restare in contatto' },
+            { sq: 'Të premten punoj nga shtëpia.', it: 'Il venerdì lavoro da casa.', note: 'Smart working in albanese' }
+          ]
+        },
+        nodes: [
+          { id: 'ub3_n1', title: 'Ufficio & Lavoro', icon: '💼', vocabIds: ['v173', 'v174', 'v180', 'v181', 'v182'] },
+          { id: 'ub3_n2', title: 'Telefono & Tech', icon: '📱', vocabIds: ['v175', 'v176', 'v177', 'v178', 'v179'] },
+          { id: 'ub3_n3', title: 'Sempre Connessi', icon: '💻', vocabIds: ['v176', 'v177', 'v179', 'v182'] },
+          { id: 'ub3_n4', title: 'Sfida Bonus C', icon: '🏆', vocabIds: ['v173', 'v175', 'v176', 'v177', 'v179', 'v180'] }
         ]
       }
     ];
 
     /* =========================================================================
-       2B. DATI GRAMMATICA ALBANESE (6 SCHEDE + MINI QUIZ INTERATTIVO)
+       2B. DATI GRAMMATICA ALBANESE (9 SCHEDE + MINI QUIZ INTERATTIVO)
        ========================================================================= */
     const GRAMMAR_TOPICS = [
       {
@@ -980,6 +1363,75 @@
           { sq: 'Një biletë për në Durrës.', it: 'Un biglietto per Durazzo.' },
           { sq: 'Kthehuni djathtas te sheshi.', it: 'Girate a destra alla piazza.' }
         ]
+      },
+      {
+        id: 'giorni',
+        icon: '📅',
+        shortTitle: 'Giorni & "e"',
+        title: 'Giorni della Settimana e Particella "e"',
+        level: 'A1+ · Tempo',
+        summary: 'In albanese i giorni della settimana sono preceduti dall’articolo "e" (E hënë = lunedì). Quando indicano "di / il lunedì" prendono "të" e la desinenza "-n".',
+        tip: 'Memorizza la coppia: "E shtunë" (Sabato) → "Të shtunën" (Di sabato / Sabato prossimo).',
+        tableHeaders: ['Giorno', 'In Albanese', 'Di / Il (appuntamento)'],
+        rows: [
+          { col1: 'Lunedì', sq: 'E hënë', it: 'Të hënën' },
+          { col1: 'Martedì', sq: 'E martë', it: 'Të martën' },
+          { col1: 'Mercoledì', sq: 'E mërkurë', it: 'Të mërkurën' },
+          { col1: 'Giovedì', sq: 'E enjte', it: 'Të enjten' },
+          { col1: 'Venerdì', sq: 'E premte', it: 'Të premten' },
+          { col1: 'Sabato / Domenica', sq: 'E shtunë / E diel', it: 'Të shtunën / Të dielën' }
+        ],
+        examples: [
+          { sq: 'Të shtunën shkojmë në plazh.', it: 'Sabato andiamo in spiaggia.' },
+          { sq: 'Të premten punoj nga shtëpia.', it: 'Il venerdì lavoro da casa.' },
+          { sq: 'Shihemi të mërkurën në darkë.', it: 'Ci vediamo mercoledì sera.' }
+        ]
+      },
+      {
+        id: 'presente',
+        icon: '⚡',
+        shortTitle: 'Presente & Dua',
+        title: 'Verbi Regolari (-oj) & "Dua" (Volere)',
+        level: 'A1+ · Routine',
+        summary: 'La grande maggioranza dei verbi albanesi finisce in "-oj" (punoj, shkoj, mësoj) e segue uno schema semplicissimo. Il verbo "dua" (volere) regge "të + verbo".',
+        tip: 'Per dire "voglio fare qualcosa", collega sempre i due verbi con "të": "Dua të mësoj shqip" (Voglio imparare l’albanese).',
+        tableHeaders: ['Persona', 'Punoj (Lavorare)', 'Dua (Volere)'],
+        rows: [
+          { col1: 'Unë (Io)', sq: 'punoj', it: 'dua' },
+          { col1: 'Ti (Tu)', sq: 'punon', it: 'do' },
+          { col1: 'Ai / Ajo (Lui/Lei)', sq: 'punon', it: 'do' },
+          { col1: 'Ne (Noi)', sq: 'punojmë', it: 'duam' },
+          { col1: 'Ju (Voi/Lei)', sq: 'punoni', it: 'doni' },
+          { col1: 'Ata / Ato (Loro)', sq: 'punojnë', it: 'duan' }
+        ],
+        examples: [
+          { sq: 'Dua të mësoj shqip shumë mirë.', it: 'Voglio imparare molto bene l’albanese.' },
+          { sq: 'Unë shkoj në punë çdo mëngjes.', it: 'Io vado al lavoro ogni mattina.' },
+          { sq: 'Duam një çadër dhe dy shezlongë.', it: 'Vogliamo un ombrellone e due lettini.' }
+        ]
+      },
+      {
+        id: 'tempi',
+        icon: '🚀',
+        shortTitle: 'Futuro & Passato',
+        title: 'Futuro ("do të") & Passato Semplice',
+        level: 'Livello A2',
+        summary: 'Per parlare al futuro basta mettere "do të" davanti al verbo al presente. Per il passato (aoristo/imperfetto) memorizza le forme base dei verbi più usati.',
+        tip: '"Do të" resta SEMPRE invariabile per tutte le persone! Cambia solo il verbo che segue: Unë do të shkoj, Ne do të shkojmë.',
+        tableHeaders: ['Verbo', 'Futuro (do të)', 'Passato (Io)'],
+        rows: [
+          { col1: 'Essere (jam)', sq: 'do të jem', it: 'isha (ero)' },
+          { col1: 'Avere (kam)', sq: 'do të kem', it: 'kisha (avevo)' },
+          { col1: 'Andare (shkoj)', sq: 'do të shkoj', it: 'shkova (sono andato)' },
+          { col1: 'Vedere (shoh)', sq: 'do të shoh', it: 'pashë (ho visto)' },
+          { col1: 'Mangiare (ha)', sq: 'do të ha', it: 'hëngra (ho mangiato)' },
+          { col1: 'Tornare (kthehem)', sq: 'do të kthehem', it: 'u ktheva (sono tornato)' }
+        ],
+        examples: [
+          { sq: 'Nesër do të shkoj në Vlorë.', it: 'Domani andrò a Valona.' },
+          { sq: 'Dje isha në qendër me miqtë.', it: 'Ieri ero in centro con gli amici.' },
+          { sq: 'Shkova në Durrës me autobus.', it: 'Sono andato a Durazzo in autobus.' }
+        ]
       }
     ];
 
@@ -1031,6 +1483,36 @@
         options: ['Buki', 'Buka', 'Buku', 'Bukën'],
         ans: 1,
         explain: 'I nomi femminili che finiscono in -ë prendono -a al determinativo: Bukë → Buka.'
+      },
+      {
+        prompt: 'Come si forma il futuro in albanese (es. "Andrò")?',
+        options: ['po + verbo', 'do të + verbo', 'nuk + verbo', 'të + verbo'],
+        ans: 1,
+        explain: 'La particella invariabile "do të" davanti al presente forma il futuro: "do të shkoj" (andrò).'
+      },
+      {
+        prompt: 'Quale particella precede normalmente i giorni della settimana (es. Lunedì = ___ hënë)?',
+        options: ['i', 'e', 'me', 'në'],
+        ans: 1,
+        explain: 'I giorni della settimana usano la particella "e": E hënë, E martë, E mërkurë...'
+      },
+      {
+        prompt: 'Come si dice "Io ero" in albanese?',
+        options: ['jam', 'isha', 'kisha', 'shkova'],
+        ans: 1,
+        explain: '"Isha" è la 1ª persona singolare del passato del verbo essere (Unë isha = Io ero).'
+      },
+      {
+        prompt: 'Completa: "Dua ___ mësoj shqip." (Voglio imparare l’albanese)',
+        options: ['të', 'me', 'pa', 'nga'],
+        ans: 0,
+        explain: 'Dopo verbi come "dua" (volere) si usa sempre la particella congiuntiva "të": "Dua të mësoj".'
+      },
+      {
+        prompt: 'Come si coniuga "punoj" (lavorare) alla 1ª persona plurale ("Noi lavoriamo")?',
+        options: ['punon', 'punoni', 'punojmë', 'punojnë'],
+        ans: 2,
+        explain: 'I verbi regolari in -oj prendono -ojmë per "Ne" (noi): Ne punojmë, Ne shkojmë.'
       }
     ];
 
@@ -2287,6 +2769,13 @@
     /* =========================================================================
        10. VISTA 1: PERCORSO SERPENTINO STILE DUOLINGO
        ========================================================================= */
+    function scrollToUnit(unitId) {
+      const target = document.getElementById(`unit-section-${unitId}`);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
     function renderPath() {
       const allNodeIds = UNITS.flatMap(u => u.nodes.map(n => n.id));
       const nextNodeId = allNodeIds.find(id => !state.completedNodes.includes(id)) || allNodeIds[0];
@@ -2297,11 +2786,29 @@
           <div class="flex items-start justify-between gap-3">
             <div>
               <h1 class="text-2xl sm:text-3xl font-black tracking-tight">Percorso Albanese</h1>
-              <p class="text-xs sm:text-sm text-[var(--text-muted)] mt-1">Segui le unità passo dopo passo o prova qualsiasi lezione</p>
+              <p class="text-xs sm:text-sm text-[var(--text-muted)] mt-1">12 unità A1–A2 + 3 Unità Bonus · Segui il percorso o scegli qualsiasi lezione</p>
             </div>
             <div class="shrink-0 px-3 py-2 rounded-2xl subtle-surface text-xs font-extrabold text-center leading-tight">
               🔓 Accesso<br/>libero
             </div>
+          </div>
+
+          <!-- Salto Rapido tra le 15 Unità -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            ${UNITS.map(u => {
+              const doneCount = u.nodes.filter(n => state.completedNodes.includes(n.id)).length;
+              const isAllDone = doneCount === u.nodes.length;
+              const label = u.badge ? u.badge : `U${u.num}`;
+              return `
+                <button
+                  type="button"
+                  onclick="scrollToUnit('${u.id}')"
+                  class="min-h-[34px] shrink-0 px-3 py-1 rounded-full text-[11px] font-extrabold transition border ${isAllDone ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-500' : (u.badge ? 'bg-crimson/10 border-crimson/35 text-crimson' : 'subtle-surface hover:border-crimson/50')}"
+                >
+                  ${isAllDone ? '✓ ' : ''}${label}
+                </button>
+              `;
+            }).join('')}
           </div>
 
           ${!isRunningStandalone() && !state.installGuideDismissed ? `
@@ -2327,14 +2834,15 @@
             const chestClaimed = state.claimedChests.includes(chestId);
             const chestUnlocked = doneCount === unit.nodes.length;
             const offsets = [0, -48, 0, 48];
+            const unitTag = unit.badge ? `UNITÀ ${unit.badge}` : `UNITÀ ${unit.num}`;
 
             return `
-              <section class="space-y-4">
+              <section id="unit-section-${unit.id}" class="space-y-4 scroll-mt-4">
                 <!-- Banner Unità -->
                 <div class="rounded-3xl bg-gradient-to-br ${unit.color} text-white p-5 shadow-lg">
                   <div class="flex items-start justify-between gap-3">
                     <div>
-                      <div class="text-[11px] font-black uppercase tracking-widest opacity-90">UNITÀ ${unit.num} · ${doneCount}/${unit.nodes.length}</div>
+                      <div class="text-[11px] font-black uppercase tracking-widest opacity-90">${unitTag} · ${doneCount}/${unit.nodes.length}</div>
                       <h2 class="text-xl sm:text-2xl font-black mt-0.5">${unit.title}</h2>
                       <p class="text-xs sm:text-sm opacity-90 mt-1 max-w-sm">${unit.subtitle}</p>
                     </div>
@@ -2410,12 +2918,13 @@
       if (!unit) return;
       const doneCount = unit.nodes.filter(n => state.completedNodes.includes(n.id)).length;
       const chestId = `chest_${unitId}`;
+      const unitLabel = unit.badge ? `Unità ${unit.badge}` : `Unità ${unit.num}`;
       if (state.claimedChests.includes(chestId)) {
         showToast('Hai già riscattato questo scrigno!');
         return;
       }
       if (doneCount < unit.nodes.length) {
-        showToast(`Completa tutte e ${unit.nodes.length} le lezioni dell’Unità ${unit.num} per aprire lo scrigno!`);
+        showToast(`Completa tutte e ${unit.nodes.length} le lezioni di ${unitLabel} per aprire lo scrigno!`);
         return;
       }
       state.claimedChests.push(chestId);
@@ -2430,13 +2939,14 @@
     function openUnitGuide(unitId) {
       const unit = UNITS.find(u => u.id === unitId);
       if (!unit) return;
+      const unitTag = unit.badge ? `Unità ${unit.badge}` : `Unità ${unit.num}`;
       openModal(`
         <div class="space-y-4">
           <div class="flex items-center justify-between">
             <button type="button" onclick="closeModal()" class="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl subtle-surface text-xs font-extrabold">
               ← Indietro
             </button>
-            <span class="text-xs font-black uppercase tracking-wider text-crimson">Unità ${unit.num}</span>
+            <span class="text-xs font-black uppercase tracking-wider text-crimson">${unitTag}</span>
           </div>
 
           <div>
@@ -2481,8 +2991,9 @@
     }
 
     const PROPER_NOUNS_LOWER = new Set([
-      'italia', 'tiranë', 'tiranës', 'tirana', 'durrës', 'shqipëri', 'shqipëria',
-      'anila', 'iliri', 'sheshi', 'skënderbej', 'ksamil-it', 'rinasit', 'jon'
+      'italia', 'itali', 'tiranë', 'tiranës', 'tirana', 'durrës', 'shqipëri', 'shqipëria', 'shqipërinë',
+      'anila', 'iliri', 'ilir', 'sheshi', 'skënderbej', 'ksamil-it', 'rinasit', 'jon',
+      'sarandë', 'saranda', 'vlorë', 'vlora', 'ohrit', 'wi-fi'
     ]);
 
     function normalizeBuilderWord(w) {
@@ -4948,6 +5459,1046 @@
     {
       "hash": "fa000134",
       "text": "çon"
+    },
+    {
+      "hash": "fb000001",
+      "text": "Njëzet"
+    },
+    {
+      "hash": "fb000002",
+      "text": "Kushton njëzet euro."
+    },
+    {
+      "hash": "fb000003",
+      "text": "Pesëdhjetë"
+    },
+    {
+      "hash": "fb000004",
+      "text": "Kam pesëdhjetë euro me vete."
+    },
+    {
+      "hash": "fb000005",
+      "text": "Njëqind"
+    },
+    {
+      "hash": "fb000006",
+      "text": "Një kafe kushton njëqind lekë."
+    },
+    {
+      "hash": "fb000007",
+      "text": "Një mijë"
+    },
+    {
+      "hash": "fb000008",
+      "text": "Kjo bluzë kushton një mijë lekë."
+    },
+    {
+      "hash": "fb000009",
+      "text": "Lekë"
+    },
+    {
+      "hash": "fb000010",
+      "text": "Sa kushton në lekë?"
+    },
+    {
+      "hash": "fb000011",
+      "text": "Kartë"
+    },
+    {
+      "hash": "fb000012",
+      "text": "A pranoni pagesë me kartë?"
+    },
+    {
+      "hash": "fb000013",
+      "text": "Para në dorë"
+    },
+    {
+      "hash": "fb000014",
+      "text": "Dua të paguaj me para në dorë."
+    },
+    {
+      "hash": "fb000015",
+      "text": "I kuq / E kuqe"
+    },
+    {
+      "hash": "fb000016",
+      "text": "Më pëlqen kjo bluzë e kuqe."
+    },
+    {
+      "hash": "fb000017",
+      "text": "I zi / E zezë"
+    },
+    {
+      "hash": "fb000018",
+      "text": "Dua këpucë të zeza."
+    },
+    {
+      "hash": "fb000019",
+      "text": "I bardhë / E bardhë"
+    },
+    {
+      "hash": "fb000020",
+      "text": "Një këmishë e bardhë, ju lutem."
+    },
+    {
+      "hash": "fb000021",
+      "text": "Bluzë"
+    },
+    {
+      "hash": "fb000022",
+      "text": "Sa kushton kjo bluzë?"
+    },
+    {
+      "hash": "fb000023",
+      "text": "Këpucë"
+    },
+    {
+      "hash": "fb000024",
+      "text": "Këto këpucë janë shumë komode."
+    },
+    {
+      "hash": "fb000025",
+      "text": "Masë"
+    },
+    {
+      "hash": "fb000026",
+      "text": "A keni masë më të madhe?"
+    },
+    {
+      "hash": "fb000027",
+      "text": "A mund ta provoj?"
+    },
+    {
+      "hash": "fb000028",
+      "text": "Më falni, a mund ta provoj këtë?"
+    },
+    {
+      "hash": "fb000029",
+      "text": "Shumë shtrenjtë"
+    },
+    {
+      "hash": "fb000030",
+      "text": "Kjo është pak shumë shtrenjtë."
+    },
+    {
+      "hash": "fb000031",
+      "text": "Më lirë"
+    },
+    {
+      "hash": "fb000032",
+      "text": "A keni diçka më lirë?"
+    },
+    {
+      "hash": "fb000033",
+      "text": "Qese"
+    },
+    {
+      "hash": "fb000034",
+      "text": "A mund të marr një qese, ju lutem?"
+    },
+    {
+      "hash": "fb000035",
+      "text": "E hënë"
+    },
+    {
+      "hash": "fb000036",
+      "text": "Të hënën filloj punën herët."
+    },
+    {
+      "hash": "fb000037",
+      "text": "E martë"
+    },
+    {
+      "hash": "fb000038",
+      "text": "E martë është ditë e qetë."
+    },
+    {
+      "hash": "fb000039",
+      "text": "E mërkurë"
+    },
+    {
+      "hash": "fb000040",
+      "text": "Shihemi të mërkurën në darkë."
+    },
+    {
+      "hash": "fb000041",
+      "text": "E enjte"
+    },
+    {
+      "hash": "fb000042",
+      "text": "Të enjten kam takim në Tiranë."
+    },
+    {
+      "hash": "fb000043",
+      "text": "E premte"
+    },
+    {
+      "hash": "fb000044",
+      "text": "E premte është dita ime e preferuar."
+    },
+    {
+      "hash": "fb000045",
+      "text": "E shtunë"
+    },
+    {
+      "hash": "fb000046",
+      "text": "Të shtunën shkojmë në plazh."
+    },
+    {
+      "hash": "fb000047",
+      "text": "E diel"
+    },
+    {
+      "hash": "fb000048",
+      "text": "Të dielën pushojmë me familjen."
+    },
+    {
+      "hash": "fb000049",
+      "text": "Pranverë"
+    },
+    {
+      "hash": "fb000050",
+      "text": "Në pranverë lulet çelin kudo."
+    },
+    {
+      "hash": "fb000051",
+      "text": "Verë (stinë)"
+    },
+    {
+      "hash": "fb000052",
+      "text": "Në verë shkojmë në Sarandë."
+    },
+    {
+      "hash": "fb000053",
+      "text": "Vjeshtë"
+    },
+    {
+      "hash": "fb000054",
+      "text": "Në vjeshtë koha është e freskët."
+    },
+    {
+      "hash": "fb000055",
+      "text": "Dimër"
+    },
+    {
+      "hash": "fb000056",
+      "text": "Në dimër bie borë në mal."
+    },
+    {
+      "hash": "fb000057",
+      "text": "Muaj"
+    },
+    {
+      "hash": "fb000058",
+      "text": "Ky muaj kaloi shumë shpejt."
+    },
+    {
+      "hash": "fb000059",
+      "text": "Vit"
+    },
+    {
+      "hash": "fb000060",
+      "text": "Gëzuar Vitin e Ri!"
+    },
+    {
+      "hash": "fb000061",
+      "text": "Diell"
+    },
+    {
+      "hash": "fb000062",
+      "text": "Sot ka shumë diell dhe ngrohtë."
+    },
+    {
+      "hash": "fb000063",
+      "text": "Shi"
+    },
+    {
+      "hash": "fb000064",
+      "text": "Jashtë po bie shi i fortë."
+    },
+    {
+      "hash": "fb000065",
+      "text": "Borë"
+    },
+    {
+      "hash": "fb000066",
+      "text": "Malet janë të mbuluara me borë."
+    },
+    {
+      "hash": "fb000067",
+      "text": "Ftohtë"
+    },
+    {
+      "hash": "fb000068",
+      "text": "Sot në mëngjes është shumë ftohtë."
+    },
+    {
+      "hash": "fb000069",
+      "text": "Nxehtë"
+    },
+    {
+      "hash": "fb000070",
+      "text": "Në gusht bën shumë nxehtë."
+    },
+    {
+      "hash": "fb000071",
+      "text": "Erë"
+    },
+    {
+      "hash": "fb000072",
+      "text": "Sot fryn shumë erë te deti."
+    },
+    {
+      "hash": "fb000073",
+      "text": "Shkoj"
+    },
+    {
+      "hash": "fb000074",
+      "text": "Unë shkoj në punë çdo mëngjes."
+    },
+    {
+      "hash": "fb000075",
+      "text": "Vij"
+    },
+    {
+      "hash": "fb000076",
+      "text": "Tani po vij te ti."
+    },
+    {
+      "hash": "fb000077",
+      "text": "Bëj"
+    },
+    {
+      "hash": "fb000078",
+      "text": "Çfarë po bëj unë sot?"
+    },
+    {
+      "hash": "fb000079",
+      "text": "Dua"
+    },
+    {
+      "hash": "fb000080",
+      "text": "Dua të mësoj shqip shumë mirë."
+    },
+    {
+      "hash": "fb000081",
+      "text": "Flas"
+    },
+    {
+      "hash": "fb000082",
+      "text": "Unë flas italisht dhe pak shqip."
+    },
+    {
+      "hash": "fb000083",
+      "text": "Ha"
+    },
+    {
+      "hash": "fb000084",
+      "text": "Në mëngjes ha bukë me djathë."
+    },
+    {
+      "hash": "fb000085",
+      "text": "Pi"
+    },
+    {
+      "hash": "fb000086",
+      "text": "Pi gjithmonë ujë të freskët."
+    },
+    {
+      "hash": "fb000087",
+      "text": "Fle"
+    },
+    {
+      "hash": "fb000088",
+      "text": "Në darkë fle herët."
+    },
+    {
+      "hash": "fb000089",
+      "text": "Zgjohem herët"
+    },
+    {
+      "hash": "fb000090",
+      "text": "Çdo ditë zgjohem herët në shtatë."
+    },
+    {
+      "hash": "fb000091",
+      "text": "Punoj"
+    },
+    {
+      "hash": "fb000092",
+      "text": "Punoj në zyrë nga e hëna në të premte."
+    },
+    {
+      "hash": "fb000093",
+      "text": "Mësoj"
+    },
+    {
+      "hash": "fb000094",
+      "text": "Mësoj fjalë të reja çdo ditë."
+    },
+    {
+      "hash": "fb000095",
+      "text": "Kthehem në shtëpi"
+    },
+    {
+      "hash": "fb000096",
+      "text": "Pas pune kthehem në shtëpi."
+    },
+    {
+      "hash": "fb000097",
+      "text": "Rezervim"
+    },
+    {
+      "hash": "fb000098",
+      "text": "Kam një rezervim në emrin tim."
+    },
+    {
+      "hash": "fb000099",
+      "text": "Dhoma jonë ka pamje nga deti."
+    },
+    {
+      "hash": "fb000100",
+      "text": "Çelës"
+    },
+    {
+      "hash": "fb000101",
+      "text": "Ku është çelësi i dhomës?"
+    },
+    {
+      "hash": "fb000102",
+      "text": "Mëngjesi i përfshirë"
+    },
+    {
+      "hash": "fb000103",
+      "text": "A është mëngjesi i përfshirë në çmim?"
+    },
+    {
+      "hash": "fb000104",
+      "text": "Recepsion"
+    },
+    {
+      "hash": "fb000105",
+      "text": "Recepsioni është i hapur gjithë natën."
+    },
+    {
+      "hash": "fb000106",
+      "text": "Wi-Fi"
+    },
+    {
+      "hash": "fb000107",
+      "text": "A ka Wi-Fi falas në hotel?"
+    },
+    {
+      "hash": "fb000108",
+      "text": "Fjalëkalim"
+    },
+    {
+      "hash": "fb000109",
+      "text": "Cili është fjalëkalimi i internetit?"
+    },
+    {
+      "hash": "fb000110",
+      "text": "Ajër i kondicionuar"
+    },
+    {
+      "hash": "fb000111",
+      "text": "Dhoma ka ajër të kondicionuar."
+    },
+    {
+      "hash": "fb000112",
+      "text": "Peshqir"
+    },
+    {
+      "hash": "fb000113",
+      "text": "A mund të na sillni dy peshqirë?"
+    },
+    {
+      "hash": "fb000114",
+      "text": "Nuk punon"
+    },
+    {
+      "hash": "fb000115",
+      "text": "Më falni, televizori nuk punon."
+    },
+    {
+      "hash": "fb000116",
+      "text": "Çadër"
+    },
+    {
+      "hash": "fb000117",
+      "text": "Sa kushton një çadër në plazh?"
+    },
+    {
+      "hash": "fb000118",
+      "text": "Shezlong"
+    },
+    {
+      "hash": "fb000119",
+      "text": "Duam një çadër dhe dy shezlongë."
+    },
+    {
+      "hash": "fb000120",
+      "text": "Mal"
+    },
+    {
+      "hash": "fb000121",
+      "text": "Ajri në mal është shumë i pastër."
+    },
+    {
+      "hash": "fb000122",
+      "text": "Liqen"
+    },
+    {
+      "hash": "fb000123",
+      "text": "Liqeni i Ohrit është i mrekullueshëm."
+    },
+    {
+      "hash": "fb000124",
+      "text": "Foto"
+    },
+    {
+      "hash": "fb000125",
+      "text": "A mund të bëjmë një foto bashkë?"
+    },
+    {
+      "hash": "fb000126",
+      "text": "Kokë"
+    },
+    {
+      "hash": "fb000127",
+      "text": "Më dhemb pak koka sot."
+    },
+    {
+      "hash": "fb000128",
+      "text": "Stomak"
+    },
+    {
+      "hash": "fb000129",
+      "text": "Kam dhimbje stomaku pas darkës."
+    },
+    {
+      "hash": "fb000130",
+      "text": "Dorë"
+    },
+    {
+      "hash": "fb000131",
+      "text": "Laji duart para buke."
+    },
+    {
+      "hash": "fb000132",
+      "text": "Këmbë"
+    },
+    {
+      "hash": "fb000133",
+      "text": "Më dhembin këmbët nga ecja."
+    },
+    {
+      "hash": "fb000134",
+      "text": "Sy"
+    },
+    {
+      "hash": "fb000135",
+      "text": "Ajo ka sy shumë të bukur."
+    },
+    {
+      "hash": "fb000136",
+      "text": "Dhëmb"
+    },
+    {
+      "hash": "fb000137",
+      "text": "Më dhemb një dhëmb që dje."
+    },
+    {
+      "hash": "fb000138",
+      "text": "Më dhemb koka"
+    },
+    {
+      "hash": "fb000139",
+      "text": "Më falni, më dhemb koka shumë."
+    },
+    {
+      "hash": "fb000140",
+      "text": "Kam temperaturë"
+    },
+    {
+      "hash": "fb000141",
+      "text": "Ndihem keq dhe kam temperaturë."
+    },
+    {
+      "hash": "fb000142",
+      "text": "Jam i lodhur"
+    },
+    {
+      "hash": "fb000143",
+      "text": "Sot jam shumë i lodhur."
+    },
+    {
+      "hash": "fb000144",
+      "text": "Alergji"
+    },
+    {
+      "hash": "fb000145",
+      "text": "Kam alergji nga arrat."
+    },
+    {
+      "hash": "fb000146",
+      "text": "Farmaci"
+    },
+    {
+      "hash": "fb000147",
+      "text": "Ku është farmacia më e afërt?"
+    },
+    {
+      "hash": "fb000148",
+      "text": "Ilaç"
+    },
+    {
+      "hash": "fb000149",
+      "text": "Dua një ilaç për dhimbje koke."
+    },
+    {
+      "hash": "fb000150",
+      "text": "Mjek"
+    },
+    {
+      "hash": "fb000151",
+      "text": "Kam nevojë të shoh një mjek."
+    },
+    {
+      "hash": "fb000152",
+      "text": "Spital"
+    },
+    {
+      "hash": "fb000153",
+      "text": "Spitali është dhjetë minuta larg."
+    },
+    {
+      "hash": "fb000154",
+      "text": "Urgjencë"
+    },
+    {
+      "hash": "fb000155",
+      "text": "Ju lutem, është urgjencë!"
+    },
+    {
+      "hash": "fb000156",
+      "text": "Do të shkoj"
+    },
+    {
+      "hash": "fb000157",
+      "text": "Nesër do të shkoj në Vlorë."
+    },
+    {
+      "hash": "fb000158",
+      "text": "Do të ha"
+    },
+    {
+      "hash": "fb000159",
+      "text": "Sonte do të ha peshk të freskët."
+    },
+    {
+      "hash": "fb000160",
+      "text": "Do të shohim"
+    },
+    {
+      "hash": "fb000161",
+      "text": "Do të shohim qytetin e vjetër."
+    },
+    {
+      "hash": "fb000162",
+      "text": "Nesër do të..."
+    },
+    {
+      "hash": "fb000163",
+      "text": "Nesër do të nisemi në mëngjes."
+    },
+    {
+      "hash": "fb000164",
+      "text": "Isha"
+    },
+    {
+      "hash": "fb000165",
+      "text": "Dje isha në qendër me miqtë."
+    },
+    {
+      "hash": "fb000166",
+      "text": "Kisha"
+    },
+    {
+      "hash": "fb000167",
+      "text": "Kisha shumë punë javën e kaluar."
+    },
+    {
+      "hash": "fb000168",
+      "text": "Shkova"
+    },
+    {
+      "hash": "fb000169",
+      "text": "Shkova në Durrës me autobus."
+    },
+    {
+      "hash": "fb000170",
+      "text": "Pashë"
+    },
+    {
+      "hash": "fb000171",
+      "text": "Pashë një film shumë të bukur."
+    },
+    {
+      "hash": "fb000172",
+      "text": "Hëngra"
+    },
+    {
+      "hash": "fb000173",
+      "text": "Hëngra byrek shumë të shijshëm."
+    },
+    {
+      "hash": "fb000174",
+      "text": "Vitin e kaluar"
+    },
+    {
+      "hash": "fb000175",
+      "text": "Vitin e kaluar vizitova Shqipërinë."
+    },
+    {
+      "hash": "fb000176",
+      "text": "Javën tjetër"
+    },
+    {
+      "hash": "fb000177",
+      "text": "Javën tjetër do të kthehem në Itali."
+    },
+    {
+      "hash": "fb000178",
+      "text": "Ishte shumë bukur"
+    },
+    {
+      "hash": "fb000179",
+      "text": "Pushimi në jug ishte shumë bukur."
+    },
+    {
+      "hash": "fb000180",
+      "text": "Hajde!"
+    },
+    {
+      "hash": "fb000181",
+      "text": "Hajde, shkojmë për një kafe!"
+    },
+    {
+      "hash": "fb000182",
+      "text": "Të bëftë mirë!"
+    },
+    {
+      "hash": "fb000183",
+      "text": "Të bëftë mirë dreka!"
+    },
+    {
+      "hash": "fb000184",
+      "text": "Të lumshin duart!"
+    },
+    {
+      "hash": "fb000185",
+      "text": "Të lumshin duart, gjella është perfekte!"
+    },
+    {
+      "hash": "fb000186",
+      "text": "S’ka gjë"
+    },
+    {
+      "hash": "fb000187",
+      "text": "S’ka gjë, mos u shqetëso!"
+    },
+    {
+      "hash": "fb000188",
+      "text": "Mos u mërzit"
+    },
+    {
+      "hash": "fb000189",
+      "text": "Mos u mërzit, do të rregullohet!"
+    },
+    {
+      "hash": "fb000190",
+      "text": "Rrofsh!"
+    },
+    {
+      "hash": "fb000191",
+      "text": "Rrofsh shumë për ndihmën!"
+    },
+    {
+      "hash": "fb000192",
+      "text": "Me gjithë zemër"
+    },
+    {
+      "hash": "fb000193",
+      "text": "Ju ndihmoj me gjithë zemër."
+    },
+    {
+      "hash": "fb000194",
+      "text": "Pa problem"
+    },
+    {
+      "hash": "fb000195",
+      "text": "Pa problem, shihemi nesër!"
+    },
+    {
+      "hash": "fb000196",
+      "text": "Muzikë"
+    },
+    {
+      "hash": "fb000197",
+      "text": "Më pëlqen shumë muzika shqiptare."
+    },
+    {
+      "hash": "fb000198",
+      "text": "Futboll"
+    },
+    {
+      "hash": "fb000199",
+      "text": "A shikon futboll në fundjavë?"
+    },
+    {
+      "hash": "fb000200",
+      "text": "Kinema"
+    },
+    {
+      "hash": "fb000201",
+      "text": "Sonte shkojmë në kinema."
+    },
+    {
+      "hash": "fb000202",
+      "text": "Gatuaj"
+    },
+    {
+      "hash": "fb000203",
+      "text": "Më pëlqen të gatuaj makarona."
+    },
+    {
+      "hash": "fb000204",
+      "text": "Palestër"
+    },
+    {
+      "hash": "fb000205",
+      "text": "Shkoj në palestër tre herë në javë."
+    },
+    {
+      "hash": "fb000206",
+      "text": "Libër"
+    },
+    {
+      "hash": "fb000207",
+      "text": "Po lexoj një libër shumë interesant."
+    },
+    {
+      "hash": "fb000208",
+      "text": "Not"
+    },
+    {
+      "hash": "fb000209",
+      "text": "Në verë bëj not çdo ditë."
+    },
+    {
+      "hash": "fb000210",
+      "text": "Udhëtoj"
+    },
+    {
+      "hash": "fb000211",
+      "text": "Dua të udhëtoj në gjithë botën."
+    },
+    {
+      "hash": "fb000212",
+      "text": "Koha e lirë"
+    },
+    {
+      "hash": "fb000213",
+      "text": "Çfarë bën në kohën e lirë?"
+    },
+    {
+      "hash": "fb000214",
+      "text": "Më pëlqen"
+    },
+    {
+      "hash": "fb000215",
+      "text": "Më pëlqen shumë ky qytet."
+    },
+    {
+      "hash": "fb000216",
+      "text": "Zyrë"
+    },
+    {
+      "hash": "fb000217",
+      "text": "Zyra ime është afër qendrës."
+    },
+    {
+      "hash": "fb000218",
+      "text": "Kompjuter"
+    },
+    {
+      "hash": "fb000219",
+      "text": "Punoj gjithë ditën me kompjuter."
+    },
+    {
+      "hash": "fb000220",
+      "text": "Telefon"
+    },
+    {
+      "hash": "fb000221",
+      "text": "A mund të përdor telefonin tënd?"
+    },
+    {
+      "hash": "fb000222",
+      "text": "Bateri"
+    },
+    {
+      "hash": "fb000223",
+      "text": "Telefoni im nuk ka më bateri."
+    },
+    {
+      "hash": "fb000224",
+      "text": "Karikues"
+    },
+    {
+      "hash": "fb000225",
+      "text": "A ke një karikues për telefon?"
+    },
+    {
+      "hash": "fb000226",
+      "text": "Internet"
+    },
+    {
+      "hash": "fb000227",
+      "text": "Këtu interneti është shumë i shpejtë."
+    },
+    {
+      "hash": "fb000228",
+      "text": "Mesazh"
+    },
+    {
+      "hash": "fb000229",
+      "text": "Më dërgo një mesazh kur të arrish."
+    },
+    {
+      "hash": "fb000230",
+      "text": "Takim"
+    },
+    {
+      "hash": "fb000231",
+      "text": "Kam një takim të rëndësishëm sot."
+    },
+    {
+      "hash": "fb000232",
+      "text": "Koleg"
+    },
+    {
+      "hash": "fb000233",
+      "text": "Kolegët e mi janë shumë të sjellshëm."
+    },
+    {
+      "hash": "fb000234",
+      "text": "Punoj nga shtëpia"
+    },
+    {
+      "hash": "fb000235",
+      "text": "Të premten punoj nga shtëpia."
+    },
+    {
+      "hash": "fb000236",
+      "text": "Mirëdita! Si mund t’ju ndihmoj sot?"
+    },
+    {
+      "hash": "fb000237",
+      "text": "Mirëdita! Më pëlqen kjo bluzë e kuqe. Sa kushton?"
+    },
+    {
+      "hash": "fb000238",
+      "text": "Kushton dy mijë lekë. A doni ta provoni?"
+    },
+    {
+      "hash": "fb000239",
+      "text": "Po, ju lutem. A keni masë më të madhe?"
+    },
+    {
+      "hash": "fb000240",
+      "text": "Patjetër, urdhëroni masën L. Dhomat e provës janë djathtas."
+    },
+    {
+      "hash": "fb000241",
+      "text": "Më rri shumë mirë! A pranoni pagesë me kartë?"
+    },
+    {
+      "hash": "fb000242",
+      "text": "Po, sigurisht! Ja dhe qesja. Faleminderit!"
+    },
+    {
+      "hash": "fb000243",
+      "text": "Mirëmbrëma! Kam një rezervim në emrin Ilir."
+    },
+    {
+      "hash": "fb000244",
+      "text": "Mirë se vini në Sarandë! Po, dhoma juaj është gati."
+    },
+    {
+      "hash": "fb000245",
+      "text": "Po, nga ora shtatë deri në dhjetë. Urdhëroni çelësin!"
+    },
+    {
+      "hash": "fb000246",
+      "text": "Faleminderit! Cili është fjalëkalimi i Wi-Fi?"
+    },
+    {
+      "hash": "fb000247",
+      "text": "Është shkruar në kartën e dhomës. Pushime të mbara!"
+    },
+    {
+      "hash": "fb000248",
+      "text": "Çkemi Ilir! Hajde, pimë një kafe bashkë!"
+    },
+    {
+      "hash": "fb000249",
+      "text": "Me gjithë zemër! Më fal që u vonova pak."
+    },
+    {
+      "hash": "fb000250",
+      "text": "S’ka gjë, mos u mërzit! Si kalove në fundjavë?"
+    },
+    {
+      "hash": "fb000251",
+      "text": "Shkova në Vlorë me miqtë. Ishte shumë bukur!"
+    },
+    {
+      "hash": "fb000252",
+      "text": "Sa mirë! Javën tjetër do të shkojmë edhe ne në jug."
+    },
+    {
+      "hash": "fb000253",
+      "text": "Rrofsh për kafen, shihemi të shtunën!"
+    },
+    {
+      "hash": "fb000254",
+      "text": "E hënë, e martë, e mërkurë"
+    },
+    {
+      "hash": "fb000255",
+      "text": "S’ka gjë, mos u mërzit!"
+    },
+    {
+      "hash": "fb000256",
+      "text": "Rrofsh shumë!"
+    },
+    {
+      "hash": "fb000257",
+      "text": "do të jem"
+    },
+    {
+      "hash": "fb000258",
+      "text": "do të kem"
+    },
+    {
+      "hash": "fb000259",
+      "text": "do të shoh"
+    },
+    {
+      "hash": "fb000260",
+      "text": "do të kthehem"
     }
   ]
 }</script>
